@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light">
+  <title>Panel Admin — Catálogo TECHSTORE</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23111114'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%23ffffff' font-family='Arial,sans-serif' font-weight='900' font-size='34'%3ET%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+  <header class="admin-header">
+    <div class="admin-container admin-header-inner">
+      <a class="admin-brand" href="index.html">
+        <span class="brand-mark" aria-hidden="true">T</span>
+        <span>
+          <strong id="admin-brand-name">TECHSTORE</strong>
+          <small>Panel de administración</small>
+        </span>
+      </a>
+      <div class="admin-header-actions">
+        <a class="btn-outline" href="index.html">Ver tienda</a>
+        <span class="admin-user-pill" id="admin-user-email" hidden></span>
+        <button class="btn-dark" id="logout-btn" type="button" hidden>Cerrar sesión</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="admin-container admin-main">
+    <!-- Vista de Login -->
+    <section class="auth-card" id="auth-section" aria-labelledby="login-heading">
+      <h1 id="login-heading">Acceso administrador</h1>
+      <p class="auth-subtitle">Inicia sesión con tu cuenta autorizada de Supabase para actualizar precios, stock, fotos WebP y videos.</p>
+
+      <form id="login-form" method="POST" action="#login" aria-labelledby="login-heading">
+        <div class="field">
+          <label for="login-email">Correo electrónico <span aria-hidden="true">*</span></label>
+          <input
+            type="email"
+            id="login-email"
+            name="email"
+            autocomplete="username"
+            autocorrect="off"
+            autocapitalize="none"
+            spellcheck="false"
+            enterkeyhint="next"
+            required
+          >
+        </div>
+
+        <div class="field">
+          <label for="login-password">Contraseña <span aria-hidden="true">*</span></label>
+          <div class="password-row">
+            <input
+              type="password"
+              id="login-password"
+              name="password"
+              autocomplete="current-password"
+              enterkeyhint="done"
+              required
+            >
+            <button
+              type="button"
+              id="toggle-password-btn"
+              class="btn-outline password-toggle"
+              aria-pressed="false"
+              aria-label="Mostrar contraseña"
+            >Mostrar</button>
+          </div>
+        </div>
+
+        <div id="login-status" class="status-banner" role="status" aria-live="polite" hidden></div>
+
+        <button type="submit" class="btn-crimson full-width" id="login-submit-btn">Ingresar al panel</button>
+      </form>
+    </section>
+
+    <!-- Aviso si inició sesión pero no tiene rol admin -->
+    <section class="auth-card" id="no-admin-section" hidden>
+      <h1>Permiso requerido</h1>
+      <p class="auth-subtitle">Tu sesión está activa como <strong id="non-admin-email"></strong>, pero tu cuenta aún no tiene <code>app_metadata.role = "admin"</code> en Supabase.</p>
+      <p class="hint">Ejecuta la asignación de rol desde el SQL Editor de Supabase y recarga esta página.</p>
+    </section>
+
+    <!-- Panel principal -->
+    <section id="dashboard-section" hidden aria-label="Gestión de catálogo">
+      <div class="dash-top">
+        <div>
+          <h1>Productos del catálogo</h1>
+          <p class="dash-subtitle" id="dash-summary">Cargando inventario...</p>
+        </div>
+        <button type="button" class="btn-crimson" id="new-product-btn">+ Nuevo producto</button>
+      </div>
+
+      <search class="toolbar-card">
+        <form id="filter-form" method="GET" action="#filtrar" class="toolbar-form">
+          <div class="field compact">
+            <label for="filter-search">Buscar equipo</label>
+            <input
+              type="search"
+              id="filter-search"
+              name="q"
+              placeholder="Nombre, modelo, SKU o marca..."
+              autocorrect="off"
+              autocapitalize="none"
+              spellcheck="false"
+            >
+          </div>
+          <div class="field compact">
+            <label for="filter-category">Categoría</label>
+            <select id="filter-category" name="categoria">
+              <option value="all">Todas las categorías</option>
+            </select>
+          </div>
+        </form>
+      </search>
+
+      <div id="dash-status" class="status-banner" role="status" aria-live="polite" hidden></div>
+      <div class="admin-list" id="admin-product-list"></div>
+    </section>
+  </main>
+
+  <!-- Modal Editor de Producto -->
+  <dialog id="editor-dialog" class="editor-dialog" closedby="any" aria-labelledby="editor-heading">
+    <div class="editor-shell">
+      <div class="editor-head">
+        <h1 id="editor-heading">Editar producto</h1>
+        <button type="button" class="circle-close-btn" id="editor-close-btn" aria-label="Cerrar editor" autofocus>&times;</button>
+      </div>
+
+      <form id="product-form" method="POST" action="#guardar" aria-labelledby="editor-heading" novalidate>
+        <fieldset class="form-section">
+          <legend>Información general</legend>
+          <div class="grid-2">
+            <div class="field">
+              <label for="prod-nombre">Nombre del equipo <span aria-hidden="true">*</span></label>
+              <input type="text" id="prod-nombre" name="nombre" required maxlength="140">
+            </div>
+            <div class="field">
+              <label for="prod-slug">Slug único (URL) <span aria-hidden="true">*</span></label>
+              <input
+                type="text"
+                id="prod-slug"
+                name="slug"
+                required
+                pattern="[a-z0-9\-]+"
+                autocorrect="off"
+                autocapitalize="none"
+                spellcheck="false"
+                aria-describedby="slug-help"
+              >
+              <span id="slug-help" class="hint">Solo minúsculas, números y guiones (ej. retroid-pocket-5).</span>
+            </div>
+          </div>
+
+          <div class="grid-3">
+            <div class="field">
+              <label for="prod-categoria">Categoría <span aria-hidden="true">*</span></label>
+              <select id="prod-categoria" name="categoria" required></select>
+            </div>
+            <div class="field">
+              <label for="prod-marca">Marca</label>
+              <input type="text" id="prod-marca" name="marca" placeholder="Ej. DJI, Retroid, Kingston">
+            </div>
+            <div class="field">
+              <label for="prod-sku">SKU</label>
+              <input type="text" id="prod-sku" name="sku" autocorrect="off" autocapitalize="characters" spellcheck="false">
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label for="prod-badge">Etiqueta destacada (Badge)</label>
+              <input type="text" id="prod-badge" name="badge" placeholder="Ej. 140,000 RPM, Nuevo ingreso">
+            </div>
+            <fieldset class="radio-group">
+              <legend>Condición del equipo <span aria-hidden="true">*</span></legend>
+              <div class="radio-row">
+                <label class="inline-choice"><input type="radio" name="condicion" value="Nuevo sellado" checked> Nuevo sellado</label>
+                <label class="inline-choice"><input type="radio" name="condicion" value="Open box"> Open box</label>
+                <label class="inline-choice"><input type="radio" name="condicion" value="Seminuevo"> Seminuevo</label>
+              </div>
+            </fieldset>
+          </div>
+
+          <div class="field">
+            <label for="prod-descripcion">Descripción <span aria-hidden="true">*</span></label>
+            <textarea id="prod-descripcion" name="descripcion" rows="3" required></textarea>
+          </div>
+        </fieldset>
+
+        <fieldset class="form-section">
+          <legend>Precio, stock y visibilidad</legend>
+          <div class="grid-3">
+            <div class="field">
+              <label for="prod-precio">Precio actual (S/) <span aria-hidden="true">*</span></label>
+              <input type="number" id="prod-precio" name="precio" step="0.01" min="0" inputmode="decimal" required>
+            </div>
+            <div class="field">
+              <label for="prod-precio-anterior">Precio anterior tachado (opcional)</label>
+              <input type="number" id="prod-precio-anterior" name="precio_anterior" step="0.01" min="0" inputmode="decimal">
+            </div>
+            <div class="field">
+              <label for="prod-stock">Stock disponible <span aria-hidden="true">*</span></label>
+              <input type="number" id="prod-stock" name="stock" step="1" min="0" inputmode="numeric" required>
+            </div>
+          </div>
+
+          <div class="checkbox-row">
+            <label class="inline-choice">
+              <input type="checkbox" id="prod-activo" name="activo" checked>
+              Visible en la tienda pública
+            </label>
+            <label class="inline-choice">
+              <input type="checkbox" id="prod-destacado" name="destacado">
+              Mostrar en carrusel Destacados
+            </label>
+          </div>
+        </fieldset>
+
+        <fieldset class="form-section">
+          <legend>Galería de fotos (conversión automática a .webp)</legend>
+          <div class="field">
+            <label for="photo-upload-input">Subir una o varias fotos desde tu PC o celular</label>
+            <input type="file" id="photo-upload-input" name="fotos" accept="image/*" multiple>
+            <span class="hint" id="upload-status-hint">Las imágenes se comprimen a WebP (máx. 1000px) antes de subir al bucket <code>catalogo-imagenes</code>.</span>
+          </div>
+
+          <div class="manual-row">
+            <div class="field flex-1">
+              <label for="manual-photo-url">O agregar URL / ruta existente</label>
+              <input type="text" id="manual-photo-url" name="manual_photo_url" placeholder="https://... o assets/productos/..." autocorrect="off" autocapitalize="none" spellcheck="false">
+            </div>
+            <button type="button" class="btn-outline" id="add-manual-photo-btn">Agregar foto</button>
+          </div>
+
+          <div class="photo-gallery-admin" id="admin-photo-list"></div>
+        </fieldset>
+
+        <fieldset class="form-section">
+          <legend>Videos del producto (Google Drive, YouTube/Shorts o MP4)</legend>
+          <span class="hint">En Google Drive usa el enlace compartido como <strong>"Cualquier persona con el enlace"</strong>.</span>
+          <div class="video-add-row">
+            <div class="field flex-1">
+              <label for="video-url-input">Enlace del video</label>
+              <input type="url" id="video-url-input" name="video_url" placeholder="https://drive.google.com/file/d/.../view" autocorrect="off" autocapitalize="none" spellcheck="false">
+            </div>
+            <div class="field">
+              <label for="video-title-input">Título corto (opcional)</label>
+              <input type="text" id="video-title-input" name="video_title" placeholder="Ej. Prueba de potencia">
+            </div>
+            <button type="button" class="btn-outline" id="add-video-btn">Agregar video</button>
+          </div>
+          <div class="chip-list" id="admin-video-list"></div>
+        </fieldset>
+
+        <fieldset class="form-section">
+          <legend>Ficha técnica, contenido de caja y variantes</legend>
+          <div class="subhead-row">
+            <strong>Especificaciones (clave / valor)</strong>
+            <button type="button" class="btn-outline btn-sm" id="add-spec-btn">+ Agregar spec</button>
+          </div>
+          <div class="dynamic-rows" id="admin-specs-list"></div>
+
+          <div class="grid-2 top-gap">
+            <div class="field">
+              <label for="prod-caja">Contenido de la caja (1 ítem por línea)</label>
+              <textarea id="prod-caja" name="contenido_caja" rows="3" placeholder="Equipo principal&#10;Cable USB-C&#10;Estuche"></textarea>
+            </div>
+            <div class="field">
+              <label for="prod-tags">Etiquetas de filtro (separadas por coma)</label>
+              <input type="text" id="prod-tags" name="tags" placeholder="aspirador, 10000mah, lcd, led" autocorrect="off" autocapitalize="none" spellcheck="false">
+            </div>
+          </div>
+
+          <div class="subhead-row top-gap">
+            <strong>Variantes o packs opcionales</strong>
+            <button type="button" class="btn-outline btn-sm" id="add-variant-btn">+ Agregar variante</button>
+          </div>
+          <div class="dynamic-rows" id="admin-variants-list"></div>
+        </fieldset>
+
+        <div id="editor-status" class="status-banner" role="status" aria-live="polite" hidden></div>
+
+        <div class="editor-actions">
+          <button type="button" class="btn-danger" id="delete-product-btn" hidden>Eliminar equipo</button>
+          <div class="editor-actions-right">
+            <button type="button" class="btn-outline" id="cancel-editor-btn">Cancelar</button>
+            <button type="submit" class="btn-crimson" id="save-product-btn">Guardar cambios</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
+  <script type="module" src="js/admin.js"></script>
+</body>
+</html>

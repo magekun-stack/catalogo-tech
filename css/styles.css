@@ -58,6 +58,10 @@ img {
   max-width: 100%;
 }
 
+.pd-main-media [hidden] {
+  display: none;
+}
+
 button,
 input,
 select {
@@ -1095,6 +1099,22 @@ a {
   font-weight: 800;
 }
 
+.card-video-pill {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: rgba(17, 17, 20, 0.86);
+  color: #fff;
+  font-size: 10.5px;
+  font-weight: 800;
+}
+
 .card-media {
   position: relative;
   aspect-ratio: 1;
@@ -1776,6 +1796,66 @@ dialog::backdrop {
   height: 100%;
   object-fit: contain;
   mix-blend-mode: multiply;
+}
+
+.pd-thumb-btn.is-video {
+  position: relative;
+  display: grid;
+  place-items: center;
+  background: var(--ink);
+  color: #fff;
+  padding: 0;
+  overflow: hidden;
+}
+
+.pd-thumb-btn.is-video img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  mix-blend-mode: normal;
+  opacity: 0.55;
+}
+
+.pd-thumb-play {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  gap: 2px;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.pd-video-stage {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.pd-video-stage[hidden] {
+  display: none;
+}
+
+.pd-video-stage iframe,
+.pd-video-stage video {
+  width: 100%;
+  flex: 1;
+  min-height: 0;
+  border: 0;
+  border-radius: 12px;
+  background: #000;
+}
+
+.pd-video-fallback-link {
+  align-self: center;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--crimson);
+  text-decoration: underline;
 }
 
 .pd-main-media {

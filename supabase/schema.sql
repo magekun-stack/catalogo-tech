@@ -20,6 +20,7 @@ create table if not exists public.productos (
   badge text,
   imagen_url text not null,
   imagenes jsonb not null default '[]'::jsonb,
+  videos jsonb not null default '[]'::jsonb,
   specs jsonb not null default '{}'::jsonb,
   variantes jsonb not null default '[]'::jsonb,
   contenido_caja jsonb not null default '[]'::jsonb,

@@ -1,5 +1,6 @@
 import { STORE_CONFIG } from './config.js';
 import { CATEGORIES, HERO_SLIDES, LOCAL_PRODUCTS, SUBFILTERS } from './catalog-data.js';
+import { normalizeVideosList } from './media-utils.js';
 
 if (!Object.hasOwn(HTMLElement.prototype, 'popover')) {
   import('https://unpkg.com/@oddbird/popover-polyfill@latest/dist/popover.min.js').catch(() => {});
@@ -81,7 +82,10 @@ const els = {
   pdClose: document.getElementById('pd-close'),
   pdThumbs: document.getElementById('pd-thumbs'),
   pdMainImg: document.getElementById('pd-main-img'),
+  pdVideoStage: document.getElementById('pd-video-stage'),
   pdZoomBtn: document.getElementById('pd-zoom-btn'),
+  catalogHeading: document.getElementById('catalog-heading'),
+  catalogSubtitle: document.getElementById('catalog-subtitle'),
   pdBrand: document.getElementById('pd-brand'),
   pdSku: document.getElementById('pd-sku'),
   pdTitle: document.getElementById('pd-title'),
@@ -267,10 +271,25 @@ function hydrateStoreBranding() {
     .join('');
 }
 
-/* Navegación, Mega-menú y Categorías rápidas */
+/* Navegación, Mega-menú y Categorías rápidas (activación dinámica según productos activos) */
+function getResolvedCategories() {
+  return CATEGORIES.map((cat) => {
+    const items = state.products.filter((p) => p.categoria === cat.id);
+    const hasItems = items.length > 0;
+    return {
+      ...cat,
+      active: hasItems,
+      count: items.length,
+      image: cat.image || items[0]?.imagen_url || '',
+    };
+  });
+}
+
 function renderNavigation() {
-  els.megaGrid.innerHTML = CATEGORIES.map((cat) => {
-    const status = cat.active ? 'Disponible ahora' : cat.badge;
+  const resolved = getResolvedCategories();
+
+  els.megaGrid.innerHTML = resolved.map((cat) => {
+    const status = cat.active ? `${cat.count} disponibles` : cat.badge;
     return `
       <a class="mega-card" href="#catalogo" data-category-pick="${escapeHtml(cat.id)}">
         <strong>${escapeHtml(cat.label)}</strong>
@@ -280,7 +299,7 @@ function renderNavigation() {
     `;
   }).join('');
 
-  els.navLinks.innerHTML = CATEGORIES.map((cat) => `
+  els.navLinks.innerHTML = resolved.map((cat) => `
     <li>
       <button type="button" class="${cat.id === state.activeCategory ? 'is-active' : ''}" data-category-pick="${escapeHtml(cat.id)}">
         ${escapeHtml(cat.shortLabel)}${cat.active ? '' : `<span class="soon-chip">Pronto</span>`}
@@ -288,7 +307,7 @@ function renderNavigation() {
     </li>
   `).join('');
 
-  els.quickCats.innerHTML = CATEGORIES.map((cat) => `
+  els.quickCats.innerHTML = resolved.map((cat) => `
     <button type="button" class="quick-cat-item ${cat.id === state.activeCategory ? 'is-active' : ''}" data-category-pick="${escapeHtml(cat.id)}">
       <span class="quick-cat-circle">
         ${cat.image
@@ -302,7 +321,8 @@ function renderNavigation() {
 }
 
 function handleCategoryPick(catId) {
-  const cat = CATEGORIES.find((c) => c.id === catId);
+  const resolved = getResolvedCategories();
+  const cat = resolved.find((c) => c.id === catId);
   if (!cat) return;
   closeMegaMenu();
   if (!cat.active) {
@@ -314,6 +334,10 @@ function handleCategoryPick(catId) {
     return;
   }
   state.activeCategory = cat.id;
+  state.activeTag = 'all';
+  renderNavigation();
+  renderSubfilters();
+  renderCatalogGrid();
   document.getElementById('catalogo')?.scrollIntoView({ behavior: 'smooth' });
 }
 
@@ -396,8 +420,9 @@ function stopHeroAutoplay() {
 function createProductCardHtml(product) {
   const rpmSpec = product.specs?.Motor || '';
   const batSpec = product.specs?.Batería ? product.specs.Batería.split(' ')[0] : '';
-  const specsLine = [rpmSpec, batSpec].filter(Boolean).join(' · ');
+  const specsLine = [rpmSpec, batSpec].filter(Boolean).join(' · ') || product.condicion;
   const hasVariants = Array.isArray(product.variantes) && product.variantes.length > 0;
+  const hasVideos = normalizeVideosList(product.videos).length > 0;
   const priceNote = hasVariants ? 'Desde' : 'En stock';
   const ctaText = hasVariants ? 'Elegir versión' : 'Agregar';
 
@@ -405,6 +430,7 @@ function createProductCardHtml(product) {
     <article class="product-card" data-product-id="${escapeHtml(product.id)}">
       ${product.badge ? `<span class="card-badge">${escapeHtml(product.badge)}</span>` : ''}
       <div class="card-media" data-open-id="${escapeHtml(product.id)}">
+        ${hasVideos ? `<span class="card-video-pill">&#9654; Video</span>` : ''}
         <img src="${escapeHtml(product.imagen_url)}" alt="${escapeHtml(product.nombre)}" loading="lazy" width="400" height="400">
       </div>
       <span class="card-brand">${escapeHtml(product.marca || 'Tech')}</span>
@@ -438,6 +464,10 @@ function updateCarouselArrows() {
 }
 
 function renderSubfilters() {
+  if (state.activeCategory !== 'sopladores') {
+    els.subfilterPills.innerHTML = '';
+    return;
+  }
   els.subfilterPills.innerHTML = SUBFILTERS.map((f) => `
     <button
       type="button"
@@ -450,9 +480,9 @@ function renderSubfilters() {
 }
 
 function getFilteredProducts() {
-  let list = [...state.products];
+  let list = state.products.filter((p) => !state.activeCategory || p.categoria === state.activeCategory);
 
-  if (state.activeTag !== 'all') {
+  if (state.activeTag !== 'all' && state.activeCategory === 'sopladores') {
     list = list.filter((p) => Array.isArray(p.tags) && p.tags.includes(state.activeTag));
   }
 
@@ -488,6 +518,12 @@ function getFilteredProducts() {
 }
 
 function renderCatalogGrid() {
+  const activeCatObj = CATEGORIES.find((c) => c.id === state.activeCategory);
+  if (activeCatObj) {
+    els.catalogHeading.textContent = `Catálogo de ${activeCatObj.label}`;
+    els.catalogSubtitle.textContent = `${activeCatObj.description} Elige especificaciones, compara y arma tu pedido.`;
+  }
+
   const list = getFilteredProducts();
   els.resultsCount.textContent = `${list.length} ${list.length === 1 ? 'equipo' : 'equipos'}`;
 
@@ -572,14 +608,56 @@ function openProductDialogBySlug(slug) {
   if (product) openProductDialogById(product.id);
 }
 
+function resetProductVideoStage() {
+  els.pdVideoStage.hidden = true;
+  els.pdVideoStage.innerHTML = '';
+  els.pdMainImg.hidden = false;
+  els.pdZoomBtn.hidden = false;
+}
+
+function showProductImage(imgUrl) {
+  resetProductVideoStage();
+  els.pdMainImg.src = imgUrl;
+}
+
+function showProductVideo(videoEntry) {
+  els.pdMainImg.hidden = true;
+  els.pdZoomBtn.hidden = true;
+  els.pdVideoStage.hidden = false;
+
+  if (videoEntry.type === 'video') {
+    els.pdVideoStage.innerHTML = `
+      <video controls playsinline loading="lazy" preload="none" width="800" height="800">
+        <source src="${escapeHtml(videoEntry.embedUrl)}">
+      </video>
+      <a class="pd-video-fallback-link" href="${escapeHtml(videoEntry.originalUrl)}" target="_blank" rel="noopener noreferrer">Abrir video en nueva pestaña</a>
+    `;
+    return;
+  }
+
+  els.pdVideoStage.innerHTML = `
+    <iframe
+      src="${escapeHtml(videoEntry.embedUrl)}"
+      title="${escapeHtml(videoEntry.titulo || 'Video del producto')}"
+      loading="lazy"
+      allow="autoplay; fullscreen; picture-in-picture"
+      allowfullscreen
+      referrerpolicy="strict-origin-when-cross-origin"
+    ></iframe>
+    <a class="pd-video-fallback-link" href="${escapeHtml(videoEntry.originalUrl)}" target="_blank" rel="noopener noreferrer">Abrir en ${escapeHtml(videoEntry.provider)}</a>
+  `;
+}
+
 function hydrateProductDialog() {
   const p = state.modalProduct;
   const v = state.modalVariant;
   const activeImage = v?.imagen || p.imagen_url;
   const activePrice = v?.precio ?? p.precio;
 
-  const galleryImages = Array.from(new Set([activeImage, ...(p.imagenes || [p.imagen_url])]));
-  els.pdThumbs.innerHTML = galleryImages
+  const galleryImages = Array.from(new Set([activeImage, ...(p.imagenes || [p.imagen_url])].filter(Boolean)));
+  const productVideos = normalizeVideosList(p.videos);
+
+  const photoThumbs = galleryImages
     .map(
       (imgUrl, idx) => `
     <button type="button" class="pd-thumb-btn ${idx === 0 ? 'is-active' : ''}" data-pd-thumb="${escapeHtml(imgUrl)}" aria-label="Ver imagen ${idx + 1}">
@@ -589,7 +667,23 @@ function hydrateProductDialog() {
     )
     .join('');
 
-  els.pdMainImg.src = activeImage;
+  const videoThumbs = productVideos
+    .map(
+      (vid, idx) => `
+    <button type="button" class="pd-thumb-btn is-video" data-pd-video="${idx}" aria-label="Reproducir ${escapeHtml(vid.titulo)}">
+      ${vid.thumbUrl ? `<img src="${escapeHtml(vid.thumbUrl)}" alt="" width="72" height="72">` : ''}
+      <span class="pd-thumb-play">
+        <span aria-hidden="true">&#9654;</span>
+        <span>Video</span>
+      </span>
+    </button>
+  `
+    )
+    .join('');
+
+  els.pdThumbs.innerHTML = photoThumbs + videoThumbs;
+
+  showProductImage(activeImage);
   els.pdMainImg.alt = p.nombre;
   els.pdBrand.textContent = p.marca || 'Tech';
   els.pdSku.textContent = p.sku ? `SKU: ${p.sku}` : '';
@@ -1075,14 +1169,27 @@ function bindEvents() {
   [els.productDialog, els.lightboxDialog, els.cartDialog, els.mobileSearchDialog].forEach(wireDialogDismissal);
 
   els.pdClose.addEventListener('click', () => closeTopLayer(els.productDialog));
+  els.productDialog.addEventListener('close', resetProductVideoStage);
 
   els.pdThumbs.addEventListener('click', (e) => {
-    const btn = e.target.closest('[data-pd-thumb]');
-    if (!btn) return;
-    const url = btn.getAttribute('data-pd-thumb');
-    els.pdMainImg.src = url;
-    els.pdThumbs.querySelectorAll('.pd-thumb-btn').forEach((b) => b.classList.remove('is-active'));
-    btn.classList.add('is-active');
+    const thumbBtn = e.target.closest('[data-pd-thumb]');
+    if (thumbBtn) {
+      showProductImage(thumbBtn.getAttribute('data-pd-thumb'));
+      els.pdThumbs.querySelectorAll('.pd-thumb-btn').forEach((b) => b.classList.remove('is-active'));
+      thumbBtn.classList.add('is-active');
+      return;
+    }
+
+    const videoBtn = e.target.closest('[data-pd-video]');
+    if (videoBtn && state.modalProduct) {
+      const idx = Number(videoBtn.getAttribute('data-pd-video'));
+      const videos = normalizeVideosList(state.modalProduct.videos);
+      const entry = videos[idx];
+      if (!entry) return;
+      showProductVideo(entry);
+      els.pdThumbs.querySelectorAll('.pd-thumb-btn').forEach((b) => b.classList.remove('is-active'));
+      videoBtn.classList.add('is-active');
+    }
   });
 
   els.pdZoomBtn.addEventListener('click', () => {
