@@ -15,8 +15,8 @@ export const STORE_CONFIG = {
     'Equipos revisados y garantizados',
   ],
   supabase: {
-    url: 'https://uqfcnturqvwtjdlbltgk.supabase.co',
-    anonKey: 'sb_publishable_bf8_qUn4PyFtr3zUaeTyLw_hkvniUwO',
+    url: 'https://qnonrjwvidyprijojmym.supabase.co',
+    anonKey: 'sb_publishable_Pf_l9KvDVsX00AEVQmGOCg_h9G0Ij7x',
     table: 'productos',
   },
 };
