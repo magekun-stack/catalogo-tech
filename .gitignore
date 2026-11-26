@@ -1,0 +1,13 @@
+# Imágenes originales pesadas en la raíz (el catálogo usa assets/productos/sopladores/*.webp)
+/SOPLADORES/
+
+# Archivos de sistema / Google Drive
+desktop.ini
+Thumbs.db
+.DS_Store
+
+# Python / entorno
+__pycache__/
+*.pyc
+.env
+.env.*
