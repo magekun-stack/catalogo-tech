@@ -19,6 +19,8 @@ const state = {
   modalProduct: null,
   modalVariant: null,
   modalQty: 1,
+  modalMedia: [],
+  modalMediaIndex: 0,
   toastTimer: null,
 };
 
@@ -107,6 +109,10 @@ const els = {
   lightboxDialog: document.getElementById('lightbox-dialog'),
   lightboxClose: document.getElementById('lightbox-close'),
   lightboxImg: document.getElementById('lightbox-img'),
+  lightboxVideoStage: document.getElementById('lightbox-video-stage'),
+  lightboxPrev: document.getElementById('lightbox-prev'),
+  lightboxNext: document.getElementById('lightbox-next'),
+  lightboxCounter: document.getElementById('lightbox-counter'),
   cartToast: document.getElementById('cart-toast'),
   toastImg: document.getElementById('toast-img'),
   toastTitle: document.getElementById('toast-title'),
@@ -600,6 +606,8 @@ function openProductDialogById(productId) {
   state.modalQty = 1;
 
   hydrateProductDialog();
+  els.pdThumbs.scrollTop = 0;
+  els.productDialog.querySelector('.pd-scroll-body')?.scrollTo(0, 0);
   els.productDialog.showModal();
 }
 
@@ -612,34 +620,17 @@ function openProductDialogBySlug(slug) {
   openProductDialogById(product.id);
 }
 
-function resetProductVideoStage() {
-  els.pdVideoStage.hidden = true;
-  els.pdVideoStage.innerHTML = '';
-  els.pdMainImg.hidden = false;
-  els.pdZoomBtn.hidden = false;
-}
-
-function showProductImage(imgUrl) {
-  resetProductVideoStage();
-  els.pdMainImg.src = imgUrl;
-}
-
-function showProductVideo(videoEntry) {
-  els.pdMainImg.hidden = true;
-  els.pdZoomBtn.hidden = true;
-  els.pdVideoStage.hidden = false;
-
+function buildVideoMarkup(videoEntry) {
   if (videoEntry.type === 'video') {
-    els.pdVideoStage.innerHTML = `
-      <video controls playsinline loading="lazy" preload="none" width="800" height="800">
+    return `
+      <video controls playsinline preload="metadata" width="800" height="800">
         <source src="${escapeHtml(videoEntry.embedUrl)}">
       </video>
       <a class="pd-video-fallback-link" href="${escapeHtml(videoEntry.originalUrl)}" target="_blank" rel="noopener noreferrer">Abrir video en nueva pestaña</a>
     `;
-    return;
   }
 
-  els.pdVideoStage.innerHTML = `
+  return `
     <iframe
       src="${escapeHtml(videoEntry.embedUrl)}"
       title="${escapeHtml(videoEntry.titulo || 'Video del producto')}"
@@ -652,6 +643,86 @@ function showProductVideo(videoEntry) {
   `;
 }
 
+function resetProductVideoStage() {
+  els.pdVideoStage.hidden = true;
+  els.pdVideoStage.innerHTML = '';
+  els.pdMainImg.hidden = false;
+  els.pdZoomBtn.hidden = false;
+}
+
+function resetLightboxVideoStage() {
+  els.lightboxVideoStage.hidden = true;
+  els.lightboxVideoStage.innerHTML = '';
+  els.lightboxImg.hidden = false;
+}
+
+function syncActiveThumb(index) {
+  const buttons = els.pdThumbs.querySelectorAll('.pd-thumb-btn');
+  buttons.forEach((btn, idx) => {
+    const active = idx === index;
+    btn.classList.toggle('is-active', active);
+    if (active) {
+      btn.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    }
+  });
+}
+
+function selectModalMedia(index) {
+  if (!state.modalMedia.length) return;
+  const total = state.modalMedia.length;
+  const safeIdx = ((index % total) + total) % total;
+  state.modalMediaIndex = safeIdx;
+  const item = state.modalMedia[safeIdx];
+
+  if (item.kind === 'video') {
+    els.pdMainImg.hidden = true;
+    els.pdVideoStage.hidden = false;
+    els.pdVideoStage.innerHTML = buildVideoMarkup(item.video);
+    els.pdZoomBtn.hidden = false;
+  } else {
+    resetProductVideoStage();
+    els.pdMainImg.src = item.src;
+    els.pdMainImg.alt = item.alt;
+  }
+
+  syncActiveThumb(safeIdx);
+}
+
+function renderLightboxMedia(index) {
+  if (!state.modalMedia.length) return;
+  const total = state.modalMedia.length;
+  const safeIdx = ((index % total) + total) % total;
+  state.modalMediaIndex = safeIdx;
+  const item = state.modalMedia[safeIdx];
+
+  if (item.kind === 'video') {
+    els.lightboxImg.hidden = true;
+    els.lightboxVideoStage.hidden = false;
+    els.lightboxVideoStage.innerHTML = buildVideoMarkup(item.video);
+    els.lightboxCounter.textContent = `Video · ${safeIdx + 1} / ${total}`;
+  } else {
+    resetLightboxVideoStage();
+    els.lightboxImg.src = item.src;
+    els.lightboxImg.alt = item.alt;
+    els.lightboxCounter.textContent = `${safeIdx + 1} / ${total}`;
+  }
+
+  const showNav = total > 1;
+  els.lightboxPrev.hidden = !showNav;
+  els.lightboxNext.hidden = !showNav;
+  syncActiveThumb(safeIdx);
+}
+
+function openLightboxAt(index = state.modalMediaIndex) {
+  if (!state.modalMedia.length) return;
+  // Detiene cualquier video en segundo plano dentro de la ficha antes de abrir el zoom
+  els.pdVideoStage.innerHTML = '';
+  renderLightboxMedia(index);
+  if (!els.lightboxDialog.open) {
+    els.lightboxDialog.showModal();
+  }
+}
+
 function hydrateProductDialog() {
   const p = state.modalProduct;
   const v = state.modalVariant;
@@ -661,34 +732,41 @@ function hydrateProductDialog() {
   const galleryImages = Array.from(new Set([activeImage, ...(p.imagenes || [p.imagen_url])].filter(Boolean)));
   const productVideos = normalizeVideosList(p.videos);
 
-  const photoThumbs = galleryImages
-    .map(
-      (imgUrl, idx) => `
-    <button type="button" class="pd-thumb-btn ${idx === 0 ? 'is-active' : ''}" data-pd-thumb="${escapeHtml(imgUrl)}" aria-label="Ver imagen ${idx + 1}">
-      <img src="${escapeHtml(imgUrl)}" alt="" width="72" height="72">
-    </button>
-  `
-    )
-    .join('');
+  state.modalMedia = [
+    ...galleryImages.map((imgUrl, idx) => ({
+      kind: 'image',
+      src: imgUrl,
+      alt: `${p.nombre} — vista ${idx + 1}`,
+    })),
+    ...productVideos.map((vid) => ({
+      kind: 'video',
+      video: vid,
+    })),
+  ];
+  state.modalMediaIndex = 0;
 
-  const videoThumbs = productVideos
-    .map(
-      (vid, idx) => `
-    <button type="button" class="pd-thumb-btn is-video" data-pd-video="${idx}" aria-label="Reproducir ${escapeHtml(vid.titulo)}">
-      ${vid.thumbUrl ? `<img src="${escapeHtml(vid.thumbUrl)}" alt="" width="72" height="72">` : ''}
+  els.pdThumbs.innerHTML = state.modalMedia
+    .map((item, idx) => {
+      if (item.kind === 'video') {
+        return `
+    <button type="button" class="pd-thumb-btn is-video" data-pd-media-idx="${idx}" aria-label="Reproducir ${escapeHtml(item.video.titulo)}">
+      ${item.video.thumbUrl ? `<img src="${escapeHtml(item.video.thumbUrl)}" alt="" width="72" height="72">` : ''}
       <span class="pd-thumb-play">
         <span aria-hidden="true">&#9654;</span>
         <span>Video</span>
       </span>
     </button>
-  `
-    )
+  `;
+      }
+      return `
+    <button type="button" class="pd-thumb-btn ${idx === 0 ? 'is-active' : ''}" data-pd-media-idx="${idx}" aria-label="Ver imagen ${idx + 1}">
+      <img src="${escapeHtml(item.src)}" alt="" width="72" height="72">
+    </button>
+  `;
+    })
     .join('');
 
-  els.pdThumbs.innerHTML = photoThumbs + videoThumbs;
-
-  showProductImage(activeImage);
-  els.pdMainImg.alt = p.nombre;
+  selectModalMedia(0);
   els.pdBrand.textContent = p.marca || 'Tech';
   els.pdSku.textContent = p.sku ? `SKU: ${p.sku}` : '';
   els.pdTitle.textContent = p.nombre;
@@ -1176,31 +1254,50 @@ function bindEvents() {
   els.productDialog.addEventListener('close', resetProductVideoStage);
 
   els.pdThumbs.addEventListener('click', (e) => {
-    const thumbBtn = e.target.closest('[data-pd-thumb]');
-    if (thumbBtn) {
-      showProductImage(thumbBtn.getAttribute('data-pd-thumb'));
-      els.pdThumbs.querySelectorAll('.pd-thumb-btn').forEach((b) => b.classList.remove('is-active'));
-      thumbBtn.classList.add('is-active');
-      return;
+    const mediaBtn = e.target.closest('[data-pd-media-idx]');
+    if (!mediaBtn) return;
+    const idx = Number(mediaBtn.getAttribute('data-pd-media-idx'));
+    const alreadyActive = idx === state.modalMediaIndex;
+    selectModalMedia(idx);
+    if (alreadyActive && state.modalMedia[idx]?.kind === 'image') {
+      openLightboxAt(idx);
     }
+  });
 
-    const videoBtn = e.target.closest('[data-pd-video]');
-    if (videoBtn && state.modalProduct) {
-      const idx = Number(videoBtn.getAttribute('data-pd-video'));
-      const videos = normalizeVideosList(state.modalProduct.videos);
-      const entry = videos[idx];
-      if (!entry) return;
-      showProductVideo(entry);
-      els.pdThumbs.querySelectorAll('.pd-thumb-btn').forEach((b) => b.classList.remove('is-active'));
-      videoBtn.classList.add('is-active');
-    }
+  els.pdMainImg.addEventListener('click', () => {
+    openLightboxAt(state.modalMediaIndex);
   });
 
   els.pdZoomBtn.addEventListener('click', () => {
-    els.lightboxImg.src = els.pdMainImg.src;
-    els.lightboxImg.alt = els.pdMainImg.alt;
-    els.lightboxDialog.showModal();
+    openLightboxAt(state.modalMediaIndex);
   });
+
+  els.lightboxPrev.addEventListener('click', () => {
+    renderLightboxMedia(state.modalMediaIndex - 1);
+  });
+
+  els.lightboxNext.addEventListener('click', () => {
+    renderLightboxMedia(state.modalMediaIndex + 1);
+  });
+
+  els.lightboxDialog.addEventListener('keydown', (e) => {
+    if (!els.lightboxDialog.open || state.modalMedia.length <= 1) return;
+    if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      renderLightboxMedia(state.modalMediaIndex - 1);
+    } else if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      renderLightboxMedia(state.modalMediaIndex + 1);
+    }
+  });
+
+  els.lightboxDialog.addEventListener('close', () => {
+    resetLightboxVideoStage();
+    if (els.productDialog.open && state.modalMedia.length > 0) {
+      selectModalMedia(state.modalMediaIndex);
+    }
+  });
+
   els.lightboxClose.addEventListener('click', () => closeTopLayer(els.lightboxDialog));
 
   els.pdVariants.addEventListener('click', (e) => {

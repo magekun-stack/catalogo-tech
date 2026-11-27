@@ -72,9 +72,10 @@ CATALOGO FRANK/
 - **Hero / Portada rotativa:** 4 slides configurados en `HERO_SLIDES` (`js/catalog-data.js`) con 4 fondos de estudio iluminados (`theme-electric`, `theme-studio`, `theme-crimson`, `theme-silver`).
 - **Catálogo:** sección de destacados en carrusel + grilla filtrable por categoría, subfiltros técnicos (`aspirador`, `10000mah`, `140k`, `lcd`, `led`), búsqueda de texto y ordenamiento (destacados, menor/mayor precio, nombre).
 - **Ficha de producto (`#product-dialog`):**
-  - Modal amplio (`min(1360px, calc(100vw - 24px))`) en **2 columnas** (`1.32fr` galería / `0.94fr` información) hasta `920px`.
-  - Columna izquierda: visor grande (`height: min(68dvh, 600px)`) con soporte de zoom lightbox, múltiples fotos y reproducción de videos embebidos + tira horizontal de miniaturas debajo.
-  - Columna derecha: marca/SKU, título, entrega, caja de compra compacta (precio + estado/stock + cantidad en una fila, variantes y botones **Agregar al carrito** / **Ordenar vía WhatsApp** lado a lado), descripción, especificaciones técnicas (`specs`) y contenido de la caja (`contenido_caja`).
+  - Modal amplio (`min(1360px, calc(100vw - 24px))`, alto fijo en escritorio `min(92dvh, 840px)`) en **2 columnas** (`1.38fr` galería / `0.92fr` información) hasta `920px`.
+  - Columna izquierda: columna vertical de miniaturas a la izquierda (con scroll propio) + visor principal amplio sin recorte (`object-fit: contain`), clic directo sobre la imagen para abrir zoom lightbox y reproducción de videos.
+  - Columna derecha: marca/SKU, título, entrega y caja de compra compacta **fija/inamovible** (precio, estado/stock, cantidad, variantes y botones **Agregar al carrito** / **Ordenar vía WhatsApp** lado a lado); debajo, zona con scroll independiente para descripción, especificaciones técnicas (`specs`) y contenido de la caja (`contenido_caja`).
+  - **Lightbox de zoom (`#lightbox-dialog`):** soporta imágenes y videos con botones anterior/siguiente (`‹` / `›`), flechas de teclado (`ArrowLeft` / `ArrowRight`) y contador sincronizado con la galería.
 - **Carrito y pedido por WhatsApp:** persistido en `localStorage` (`techstore_cart_v1`), permite editar cantidades, quitar ítems y enviar un mensaje preformateado con desglose y total a `https://wa.me/51952852798`.
 
 ### 3.3 Soporte de medios (`js/media-utils.js`)
