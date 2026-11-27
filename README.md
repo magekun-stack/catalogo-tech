@@ -1,0 +1,155 @@
+# TECHSTORE — Catálogo Web + Carrito WhatsApp
+
+Catálogo web de equipos y accesorios tecnológicos con carrito de compras directo a WhatsApp, panel de administración privado y respaldo en Supabase. Diseñado sin frameworks ni pasarelas con comisión, desplegado de forma gratuita en GitHub Pages.
+
+- **Tienda pública:** `https://magekun-stack.github.io/catalogo-tech/`
+- **Panel administrativo:** `https://magekun-stack.github.io/catalogo-tech/admin.html`
+- **Repositorio:** `https://github.com/magekun-stack/catalogo-tech`
+- **WhatsApp Business:** `+51 952 852 798` (`S/`)
+
+---
+
+## 1. Stack técnico
+
+| Capa | Tecnología | Notas |
+| --- | --- | --- |
+| Frontend público | HTML5 + CSS3 + ES Modules (Vanilla JS) | Sin build step, sin dependencias externas en el storefront |
+| Panel Admin | `admin.html` + `@supabase/supabase-js@2.49.4` (ESM CDN) | Login con Supabase Auth + validación `app_metadata.role === 'admin'` |
+| Base de datos y Storage | Supabase (PostgreSQL + RLS + Storage `catalogo-imagenes`) | Lectura REST pública con `anon/publishable key` + fallback local automático |
+| Hosting | GitHub Pages (rama `main`) | Evita bloqueos de antivirus por reputación heredada en dominios compartidos |
+| Optimización de imágenes | Python + Pillow (`scripts/optimize_images.py`) y Canvas `.webp` en `admin.html` | Salida ligera `.webp` (calidad 84) |
+| Mantenimiento | GitHub Actions (`supabase-keepalive.yml`) | Ping REST cada 5 días para evitar pausa por inactividad en Supabase Free |
+
+---
+
+## 2. Estructura del proyecto
+
+```text
+CATALOGO FRANK/
+├── index.html                          # Tienda pública (header, hero, catálogo, modal 2 columnas, carrito)
+├── admin.html                          # Panel privado para gestionar productos, fotos y videos
+├── css/
+│   ├── styles.css                      # Estilos del storefront, header panal 3D, temas de hero y modal responsivo
+│   └── admin.css                       # Estilos del panel administrativo
+├── js/
+│   ├── config.js                       # Configuración central (nombre, WhatsApp, moneda, URL y publishable key de Supabase)
+│   ├── catalog-data.js                 # Categorías, subfiltros, slides del hero y catálogo fallback local
+│   ├── app.js                          # Lógica del storefront (fetch Supabase + fallback, filtros, modal, zoom, carrito WhatsApp)
+│   ├── admin.js                        # CRUD de productos, login admin, compresión .webp y subida a Supabase Storage
+│   └── media-utils.js                  # Parser de videos (Google Drive, YouTube/Shorts, MP4) y compresión .webp en navegador
+├── assets/
+│   └── productos/
+│       ├── sopladores/                 # 12 imágenes .webp (800×800) de sopladores turbo
+│       └── gimbals/
+│           └── aochuan-smart-x3/       # 9 imágenes .webp (hasta 1000 px) del Gimbal AOCHUAN Smart X3
+├── supabase/
+│   ├── schema.sql                      # Tabla public.productos, índice parcial, trigger, RLS y bucket catalogo-imagenes
+│   ├── seed_sopladores.sql             # Carga idempotente (UPSERT) de los 11 sopladores
+│   └── seed_gimbals.sql                # Carga idempotente (UPSERT) del Gimbal AOCHUAN Smart X3 Kit Completo
+├── scripts/
+│   └── optimize_images.py              # Convierte imágenes fuente (SOPLADORES/ y GIMBALS/) a assets/productos/**/*.webp
+├── .github/
+│   └── workflows/
+│       └── supabase-keepalive.yml      # Cron cada 5 días contra /rest/v1/productos?select=id&limit=1
+├── .gitignore                          # Excluye carpetas pesadas locales (/SOPLADORES/, /GIMBALS/, desktop.ini, etc.)
+└── README.md                           # Este documento
+```
+
+> **Nota sobre `.gitignore`:** las carpetas de fotos originales `/SOPLADORES/` y `/GIMBALS/` están ignoradas con `/` inicial (solo en raíz) para no excluir `assets/productos/sopladores/` ni `assets/productos/gimbals/` en sistemas Windows insensibles a mayúsculas.
+
+---
+
+## 3. Arquitectura y flujo de datos
+
+### 3.1 Carga de catálogo (Supabase con fallback local)
+1. Al abrir `index.html`, `js/app.js` lee `STORE_CONFIG.supabase` desde `js/config.js`.
+2. Consulta `GET {url}/rest/v1/productos?activo=eq.true&order=destacado.desc,creado_en.desc` usando `apikey` y `Authorization: Bearer <publishableKey>`.
+3. Si Supabase responde con registros válidos, renderiza esos datos en vivo; si hay error de red o la tabla está vacía, cae automáticamente a `FALLBACK_PRODUCTS` en `js/catalog-data.js` para que la tienda nunca quede en blanco.
+
+### 3.2 Interfaz pública (`index.html` + `css/styles.css` + `js/app.js`)
+- **Encabezado:** textura metálica de panal 3D oscura, buscador con borde rojo, acceso directo a WhatsApp y botón de carrito con subtotal en tiempo real.
+- **Barra de navegación:** fondo blanco con menú de categorías (`Sopladores` y `Gimbals` activas; `SSD SATA`, `SSD NVMe` y `Consolas Portátiles` marcadas como `Próximamente`).
+- **Hero / Portada rotativa:** 4 slides configurados en `HERO_SLIDES` (`js/catalog-data.js`) con 4 fondos de estudio iluminados (`theme-electric`, `theme-studio`, `theme-crimson`, `theme-silver`).
+- **Catálogo:** sección de destacados en carrusel + grilla filtrable por categoría, subfiltros técnicos (`aspirador`, `10000mah`, `140k`, `lcd`, `led`), búsqueda de texto y ordenamiento (destacados, menor/mayor precio, nombre).
+- **Ficha de producto (`#product-dialog`):**
+  - Modal amplio (`min(1360px, calc(100vw - 24px))`) en **2 columnas** (`1.32fr` galería / `0.94fr` información) hasta `920px`.
+  - Columna izquierda: visor grande (`height: min(68dvh, 600px)`) con soporte de zoom lightbox, múltiples fotos y reproducción de videos embebidos + tira horizontal de miniaturas debajo.
+  - Columna derecha: marca/SKU, título, entrega, caja de compra compacta (precio + estado/stock + cantidad en una fila, variantes y botones **Agregar al carrito** / **Ordenar vía WhatsApp** lado a lado), descripción, especificaciones técnicas (`specs`) y contenido de la caja (`contenido_caja`).
+- **Carrito y pedido por WhatsApp:** persistido en `localStorage` (`techstore_cart_v1`), permite editar cantidades, quitar ítems y enviar un mensaje preformateado con desglose y total a `https://wa.me/51952852798`.
+
+### 3.3 Soporte de medios (`js/media-utils.js`)
+- **Imágenes:** múltiples fotos por producto (`imagen_url` principal + array `imagenes`), compresión a `.webp` en cliente (`maxSize: 1000`, `quality: 0.84`) al subir desde `admin.html`.
+- **Videos (`videos` JSONB):** normalización automática para:
+  - **YouTube / YouTube Shorts / `youtu.be`** → `https://www.youtube-nocookie.com/embed/<id>?rel=0` (con miniatura automática `hqdefault.jpg`).
+  - **Google Drive** (`/file/d/<id>/view`, `?id=<id>`) → `https://drive.google.com/file/d/<id>/preview`.
+  - **MP4 / WebM / OGG directo (HTTPS)** → `<video>` nativo.
+
+---
+
+## 4. Base de datos y seguridad en Supabase
+
+- **Proyecto activo:** `https://qnonrjwvidyprijojmym.supabase.co`
+- **Tabla:** `public.productos` (definida en `supabase/schema.sql`)
+  - Campos principales: `id (uuid)`, `slug (unique)`, `sku`, `marca`, `nombre`, `categoria`, `condicion` (`Nuevo sellado` | `Open box` | `Seminuevo`), `descripcion`, `precio`, `precio_anterior`, `stock`, `destacado`, `badge`, `imagen_url`, `imagenes (jsonb)`, `videos (jsonb)`, `specs (jsonb)`, `variantes (jsonb)`, `contenido_caja (jsonb)`, `tags (jsonb)`, `activo`, `creado_en`, `actualizado_en`.
+  - Índice parcial: `productos_activos_cat_idx` sobre `(categoria, destacado desc, creado_en desc) where activo = true`.
+  - Trigger: `trg_productos_actualizado_en` (`set_actualizado_en()` con `search_path = ''`).
+- **Row Level Security (RLS):**
+  - `anon`: solo `SELECT` donde `activo = true`.
+  - `authenticated` con `auth.jwt() -> 'app_metadata' ->> 'role' = 'admin'`: `SELECT` total, `INSERT`, `UPDATE` y `DELETE`.
+- **Storage:** bucket público `catalogo-imagenes`, lectura abierta al público y escritura/eliminación restringida a usuarios con rol `admin` en `app_metadata`.
+- **Seguridad de llaves:** en `js/config.js` solo se incluye la llave pública (`sb_publishable_*`). Nunca guardar ni subir a Git la `service_role` / `sb_secret_*`.
+
+### Promover un usuario a administrador (SQL Editor de Supabase)
+```sql
+update auth.users
+set raw_app_meta_data = coalesce(raw_app_meta_data, '{}'::jsonb) || '{"role": "admin"}'::jsonb
+where email = 'tu-correo@ejemplo.com';
+```
+
+---
+
+## 5. Flujo operativo
+
+### 5.1 Gestionar productos desde el panel web (recomendado)
+1. Abrir `https://magekun-stack.github.io/catalogo-tech/admin.html`.
+2. Iniciar sesión con la cuenta configurada como `admin`.
+3. Crear o editar productos: subir fotos (se comprimen automáticamente a `.webp` y se suben a `catalogo-imagenes`), pegar enlaces de video (YouTube/Shorts, Drive o MP4), ajustar precio, stock, variantes y estado `activo`/`destacado`.
+4. Los cambios se reflejan de inmediato en la tienda pública sin necesidad de hacer `git push`.
+
+### 5.2 Agregar productos/imágenes desde local (batch + SQL)
+1. Colocar fotos originales en `SOPLADORES/` o `GIMBALS/<modelo>/`.
+2. Actualizar el mapeo en `scripts/optimize_images.py` y ejecutar:
+   ```powershell
+   python scripts/optimize_images.py
+   ```
+3. Crear o actualizar el archivo SQL en `supabase/` (ej. `seed_gimbals.sql`) y ejecutarlo en el SQL Editor de Supabase.
+4. Opcionalmente sincronizar `js/catalog-data.js` si el producto va destacado en `HERO_SLIDES` o se requiere en el fallback local.
+
+### 5.3 Probar localmente y publicar en GitHub Pages
+- **Servidor local rápido:**
+  ```powershell
+  python -m http.server 8000
+  ```
+  Abrir `http://localhost:8000/`.
+- **Publicar cambios de código o assets estáticos:**
+  ```powershell
+  $env:Path += ";C:\Program Files\Git\cmd"
+  git status
+  git add <archivos>
+  git commit -m "Descripción breve del cambio"
+  git push
+  ```
+  GitHub Pages reconstruye automáticamente desde la rama `main` en ~1–2 minutos.
+
+### 5.4 Keep-Alive de Supabase (GitHub Actions)
+El workflow `.github/workflows/supabase-keepalive.yml` requiere dos secrets configurados en **GitHub → Settings → Secrets and variables → Actions**:
+- `SUPABASE_URL`: `https://qnonrjwvidyprijojmym.supabase.co`
+- `SUPABASE_ANON_KEY`: llave pública `sb_publishable_*` de `js/config.js`
+
+---
+
+## 6. Catálogo actual cargado
+
+- **Sopladores (`sopladores`):** 11 modelos (`x3m-black`, `x6pro`, `tf-02`, `x3s`, `airduster`, `x11`, `x11-silverred`, `x11-gold`, `x3pro-sr`, `x5pro`, `l6-silverred`) — `supabase/seed_sopladores.sql`.
+- **Gimbals (`gimbals`):** 1 kit destacado en portada — **AOCHUAN Smart X3 Kit Completo** (`aochuan-smart-x3`, `S/ 350.00`, stock `5`, 9 fotos `.webp`, video YouTube Shorts) — `supabase/seed_gimbals.sql`.
+- **Próximamente:** `ssd-sata`, `ssd-nvme`, `consolas`.
