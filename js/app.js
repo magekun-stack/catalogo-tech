@@ -361,7 +361,7 @@ function renderHero() {
       : 'fetchpriority="low" loading="lazy"';
     const headingTag = isLcp ? 'h1' : 'h2';
     return `
-      <article class="hero-slide ${slide.accent === 'crimson' ? 'is-crimson' : ''}">
+      <article class="hero-slide ${escapeHtml(slide.theme || 'theme-studio')}">
         <div class="hero-slide-grid">
           <div class="hero-copy">
             <span class="hero-eyebrow">${escapeHtml(slide.eyebrow)}</span>

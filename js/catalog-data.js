@@ -63,7 +63,7 @@ export const HERO_SLIDES = [
     ctaLabel: 'Ver X5PRO',
     productSlug: 'x5pro',
     image: 'assets/productos/sopladores/x5pro.webp',
-    accent: 'dark',
+    theme: 'theme-studio',
   },
   {
     id: 'slide-x3pro',
@@ -74,7 +74,7 @@ export const HERO_SLIDES = [
     ctaLabel: 'Ver X3PRO SR',
     productSlug: 'x3pro-sr',
     image: 'assets/productos/sopladores/x3pro-sr.webp',
-    accent: 'crimson',
+    theme: 'theme-crimson',
   },
   {
     id: 'slide-x11-silverred',
@@ -85,7 +85,7 @@ export const HERO_SLIDES = [
     ctaLabel: 'Elegir versión',
     productSlug: 'x11-silverred',
     image: 'assets/productos/sopladores/x11-silverred-kit.webp',
-    accent: 'dark',
+    theme: 'theme-silver',
   },
 ];
 

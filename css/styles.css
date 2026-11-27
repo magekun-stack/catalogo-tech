@@ -479,12 +479,12 @@ a {
   place-items: center;
 }
 
-/* Barra secundaria y mega-menú (gris carbón con borde rojo superior) */
+/* Barra secundaria y mega-menú (blanca con línea roja superior de separación) */
 .nav-bar {
   border-top: 3px solid #e10600;
-  border-bottom: 1px solid #141418;
-  background: #202024;
-  color: #ffffff;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-white);
+  color: var(--ink);
 }
 
 .nav-bar-inner {
@@ -616,7 +616,7 @@ a {
   padding: 12px 10px;
   font-size: 13.5px;
   font-weight: 700;
-  color: #ffffff;
+  color: var(--ink);
   white-space: nowrap;
   cursor: pointer;
   border-bottom: 3px solid transparent;
@@ -626,15 +626,15 @@ a {
 .nav-links button:hover,
 .nav-links button.is-active,
 .nav-links a:hover {
-  color: #ff4d6d;
-  border-bottom-color: #e10600;
+  color: var(--crimson);
+  border-bottom-color: var(--crimson);
 }
 
 .nav-links .soon-chip {
   font-size: 10px;
   font-weight: 700;
-  color: rgba(255, 255, 255, 0.78);
-  background: rgba(255, 255, 255, 0.12);
+  color: var(--ink-muted);
+  background: var(--bg-gray);
   padding: 2px 6px;
   border-radius: 999px;
   margin-left: 4px;
@@ -647,8 +647,8 @@ a {
   gap: 8px;
   padding: 6px 14px;
   border-radius: 999px;
-  background: rgba(204, 4, 60, 0.24);
-  color: #ffd0dc;
+  background: var(--crimson-soft);
+  color: var(--crimson-soft-ink);
   font-size: 12.5px;
   font-weight: 700;
   white-space: nowrap;
@@ -694,13 +694,78 @@ a {
   min-height: 360px;
   display: flex;
   align-items: center;
-  padding-block: 34px;
-  background: linear-gradient(125deg, #111114 0%, #232329 62%, #3a0b1a 100%);
-  color: #fff;
+  padding-block: 36px;
+  color: #ffffff;
 }
 
-.hero-slide.is-crimson {
-  background: linear-gradient(125deg, #250510 0%, #7d0326 58%, #cc043c 100%);
+/* Tema 1: Estudio acero-pizarra con haces de luz (referencia Insta360) */
+.hero-slide.theme-studio {
+  background:
+    radial-gradient(circle at 74% 38%, rgba(205, 224, 245, 0.42) 0%, rgba(120, 150, 180, 0.18) 28%, transparent 60%),
+    radial-gradient(circle at 60% 78%, rgba(235, 195, 145, 0.22) 0%, transparent 45%),
+    linear-gradient(118deg, #1b242f 0%, #324356 46%, #45586d 74%, #1f2a36 100%);
+}
+
+/* Tema 2: Rojo dinámico con franjas diagonales (referencia Segway) */
+.hero-slide.theme-crimson {
+  background:
+    radial-gradient(circle at 75% 45%, rgba(255, 140, 165, 0.28) 0%, transparent 52%),
+    repeating-linear-gradient(
+      -24deg,
+      rgba(255, 255, 255, 0.08) 0 42px,
+      transparent 42px 84px
+    ),
+    linear-gradient(125deg, #df0840 0%, #c80439 55%, #9f032d 100%);
+}
+
+.hero-slide.theme-crimson .hero-eyebrow {
+  background: #ffffff;
+  color: #c80439;
+}
+
+.hero-slide.theme-crimson .hero-btn {
+  background: #111114;
+  color: #ffffff;
+}
+
+.hero-slide.theme-crimson .hero-btn:hover {
+  background: #ffffff;
+  color: #111114;
+}
+
+/* Tema 3: Metálico claro plata-perla (contraste luminoso) */
+.hero-slide.theme-silver {
+  background:
+    radial-gradient(circle at 76% 42%, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0.45) 36%, transparent 65%),
+    linear-gradient(120deg, #eef2f8 0%, #dce4f0 48%, #c9d4e6 100%);
+  color: var(--ink);
+}
+
+.hero-slide.theme-silver .hero-eyebrow {
+  background: var(--crimson);
+  color: #ffffff;
+}
+
+.hero-slide.theme-silver .hero-copy p {
+  color: #3d424f;
+}
+
+.hero-slide.theme-silver .hero-btn {
+  background: var(--ink);
+  color: #ffffff;
+}
+
+.hero-slide.theme-silver .hero-btn:hover {
+  background: var(--crimson);
+  color: #ffffff;
+}
+
+/* Tema 4: Azul zafiro eléctrico para futuros lanzamientos */
+.hero-slide.theme-electric {
+  background:
+    radial-gradient(circle at 75% 40%, rgba(56, 189, 248, 0.34) 0%, transparent 52%),
+    radial-gradient(circle at 22% 85%, rgba(204, 4, 60, 0.28) 0%, transparent 48%),
+    linear-gradient(125deg, #132247 0%, #244080 54%, #152752 100%);
 }
 
 .hero-slide-grid {
