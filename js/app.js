@@ -85,6 +85,8 @@ const els = {
   pdThumbs: document.getElementById('pd-thumbs'),
   pdMainImg: document.getElementById('pd-main-img'),
   pdVideoStage: document.getElementById('pd-video-stage'),
+  pdMediaPrev: document.getElementById('pd-media-prev'),
+  pdMediaNext: document.getElementById('pd-media-next'),
   pdZoomBtn: document.getElementById('pd-zoom-btn'),
   catalogHeading: document.getElementById('catalog-heading'),
   catalogSubtitle: document.getElementById('catalog-subtitle'),
@@ -685,6 +687,9 @@ function selectModalMedia(index) {
     els.pdMainImg.alt = item.alt;
   }
 
+  const showNav = total > 1;
+  els.pdMediaPrev.hidden = !showNav;
+  els.pdMediaNext.hidden = !showNav;
   syncActiveThumb(safeIdx);
 }
 
@@ -1266,6 +1271,27 @@ function bindEvents() {
 
   els.pdMainImg.addEventListener('click', () => {
     openLightboxAt(state.modalMediaIndex);
+  });
+
+  els.pdMediaPrev.addEventListener('click', (e) => {
+    e.stopPropagation();
+    selectModalMedia(state.modalMediaIndex - 1);
+  });
+
+  els.pdMediaNext.addEventListener('click', (e) => {
+    e.stopPropagation();
+    selectModalMedia(state.modalMediaIndex + 1);
+  });
+
+  els.productDialog.addEventListener('keydown', (e) => {
+    if (!els.productDialog.open || els.lightboxDialog.open || state.modalMedia.length <= 1) return;
+    if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      selectModalMedia(state.modalMediaIndex - 1);
+    } else if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      selectModalMedia(state.modalMediaIndex + 1);
+    }
   });
 
   els.pdZoomBtn.addEventListener('click', () => {

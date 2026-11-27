@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css?v=20261127-5">
+  <link rel="stylesheet" href="css/styles.css?v=20261127-6">
 </head>
 <body>
   <a class="skip-link" href="#catalogo">Ir al catálogo</a>
@@ -363,6 +363,16 @@
           <div class="pd-main-media">
             <img id="pd-main-img" src="" alt="" width="1000" height="1000" title="Clic para ampliar">
             <div class="pd-video-stage" id="pd-video-stage" hidden></div>
+            <button class="pd-media-nav prev" id="pd-media-prev" type="button" aria-label="Imagen o video anterior">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
+                <path d="M15 6l-6 6 6 6"></path>
+              </svg>
+            </button>
+            <button class="pd-media-nav next" id="pd-media-next" type="button" aria-label="Siguiente imagen o video">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
+                <path d="M9 6l6 6-6 6"></path>
+              </svg>
+            </button>
             <button class="pd-zoom-btn" id="pd-zoom-btn" type="button" aria-label="Ampliar imagen o video">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true">
                 <circle cx="11" cy="11" r="7"></circle>
@@ -530,6 +540,6 @@
   </div>
   <div id="sr-announcements" class="visually-hidden" aria-live="polite"></div>
 
-  <script type="module" src="js/app.js?v=20261127-5"></script>
+  <script type="module" src="js/app.js?v=20261127-6"></script>
 </body>
 </html>
