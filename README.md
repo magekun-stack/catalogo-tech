@@ -52,6 +52,7 @@ CATALOGO FRANK/
 │   └── workflows/
 │       └── supabase-keepalive.yml      # Cron cada 5 días contra /rest/v1/productos?select=id&limit=1
 ├── .gitignore                          # Excluye carpetas pesadas locales (/SOPLADORES/, /GIMBALS/, desktop.ini, etc.)
+├── AGENTS.md                           # Reglas del proyecto (sincronización obligatoria de README.md y cache-busting)
 └── README.md                           # Este documento
 ```
 
@@ -73,9 +74,11 @@ CATALOGO FRANK/
 - **Catálogo:** sección de destacados en carrusel + grilla filtrable por categoría, subfiltros técnicos (`aspirador`, `10000mah`, `140k`, `lcd`, `led`), búsqueda de texto y ordenamiento (destacados, menor/mayor precio, nombre).
 - **Ficha de producto (`#product-dialog`):**
   - Modal amplio (`min(1360px, calc(100vw - 24px))`, alto fijo en escritorio `min(92dvh, 840px)`) en **2 columnas** (`1.38fr` galería / `0.92fr` información) hasta `920px`.
+  - `.pd-grid` y `.pd-gallery` usan `grid-template-rows: minmax(0, 1fr)` + `overflow: hidden` para acotar la altura en escritorio, manteniendo el encabezado y la caja de compra `.pd-buy` 100% fijos mientras únicamente `.pd-scroll-body` (descripción, especificaciones y contenido de la caja) hace scroll interno. En pantallas `<= 920px`, `.pd-buy` pasa a `position: sticky; top: 0`.
   - Columna izquierda: columna vertical de miniaturas a la izquierda (con scroll propio) + visor principal amplio sin recorte (`object-fit: contain`), clic directo sobre la imagen para abrir zoom lightbox y reproducción de videos.
-  - Columna derecha: marca/SKU, título, entrega y caja de compra compacta **fija/inamovible** (precio, estado/stock, cantidad, variantes y botones **Agregar al carrito** / **Ordenar vía WhatsApp** lado a lado); debajo, zona con scroll independiente para descripción, especificaciones técnicas (`specs`) y contenido de la caja (`contenido_caja`).
-  - **Lightbox de zoom (`#lightbox-dialog`):** soporta imágenes y videos con botones anterior/siguiente (`‹` / `›`), flechas de teclado (`ArrowLeft` / `ArrowRight`) y contador sincronizado con la galería.
+  - Columna derecha: marca/SKU, título, entrega y caja de compra compacta fija (precio, estado/stock, cantidad, variantes y botones **Agregar al carrito** / **Ordenar vía WhatsApp** lado a lado); debajo, `.pd-scroll-body` con scroll independiente.
+- **Lightbox de zoom (`#lightbox-dialog`):** ancho compacto ajustado al tamaño natural de cada foto (`width: fit-content`, `max-width: min(760px, calc(100vw - 24px))`), flechas laterales translúcidas pegadas a los bordes izquierdo y derecho (`prev` / `next`), navegación por teclado (`ArrowLeft` / `ArrowRight`), contador flotante sincronizado con la galería y expansión automática de tamaño únicamente cuando se visualiza un video.
+- **Cache-busting:** `index.html` carga `css/styles.css` y `js/app.js` con parámetro de versión (`?v=20261127-5`), incrementado en cada actualización para evitar caché obsoleta en el navegador.
 - **Carrito y pedido por WhatsApp:** persistido en `localStorage` (`techstore_cart_v1`), permite editar cantidades, quitar ítems y enviar un mensaje preformateado con desglose y total a `https://wa.me/51952852798`.
 
 ### 3.3 Soporte de medios (`js/media-utils.js`)
@@ -154,3 +157,16 @@ El workflow `.github/workflows/supabase-keepalive.yml` requiere dos secrets conf
 - **Sopladores (`sopladores`):** 11 modelos (`x3m-black`, `x6pro`, `tf-02`, `x3s`, `airduster`, `x11`, `x11-silverred`, `x11-gold`, `x3pro-sr`, `x5pro`, `l6-silverred`) — `supabase/seed_sopladores.sql`.
 - **Gimbals (`gimbals`):** 1 kit destacado en portada — **AOCHUAN Smart X3 Kit Completo** (`aochuan-smart-x3`, `S/ 350.00`, stock `5`, 9 fotos `.webp`, video YouTube Shorts) — `supabase/seed_gimbals.sql`.
 - **Próximamente:** `ssd-sata`, `ssd-nvme`, `consolas`.
+
+---
+
+## 7. Historial de cambios e implementaciones
+
+- **2026-11-27:** Reglas de proyecto en `AGENTS.md` para sincronizar `README.md` y cache-busting en cada cambio (`AGENTS.md`, `README.md`).
+- **2026-11-27:** Lightbox compacto ajustado al tamaño de la imagen (`fit-content`, `max-width: 760px`) con flechas laterales translúcidas en bordes y soporte de videos (`css/styles.css`, `index.html`).
+- **2026-11-27:** Ficha de producto con fila CSS Grid acotada (`minmax(0, 1fr)`) para mantener inamovibles título y caja de compra mientras solo scrollea la descripción/especificaciones (`css/styles.css`, `index.html`).
+- **2026-11-27:** Galería con miniaturas verticales a la izquierda, visor principal sin recorte, clic directo sobre imagen para zoom y navegación entre fotos y videos en lightbox (`index.html`, `css/styles.css`, `js/app.js`).
+- **2026-11-27:** Rediseño inicial de ficha de producto de 3 a 2 columnas con compra compacta y documentación inicial `README.md` (`index.html`, `css/styles.css`, `README.md`).
+- **2026-11-27:** Incorporación de categoría Gimbals y producto destacado **AOCHUAN Smart X3 Kit Completo** con 9 fotos `.webp` y YouTube Shorts (`scripts/optimize_images.py`, `supabase/seed_gimbals.sql`, `js/catalog-data.js`).
+- **2026-11-27:** Encabezado metálico panal 3D oscuro, barra de menús blanca y 4 temas iluminados de estudio para el hero (`css/styles.css`, `js/catalog-data.js`).
+- **2026-11-27:** Migración a GitHub Pages (`magekun-stack.github.io/catalogo-tech`), conexión a Supabase activo (`qnonrjwvidyprijojmym`), panel `admin.html` y keep-alive en GitHub Actions (`js/config.js`, `admin.html`, `js/admin.js`, `.github/workflows/supabase-keepalive.yml`).
