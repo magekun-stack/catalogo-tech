@@ -352,16 +352,15 @@
     </div>
   </dialog>
 
-  <!-- Modal Ficha de Producto (3 columnas sticky en desktop) -->
+  <!-- Modal Ficha de Producto (2 columnas: galería grande + info con compra compacta) -->
   <dialog class="product-dialog" id="product-dialog" closedby="any" aria-labelledby="pd-title">
     <div class="pd-shell">
       <button class="circle-close-btn pd-close" id="pd-close" type="button" aria-label="Cerrar ficha de producto" autofocus>&times;</button>
       <div class="pd-grid">
-        <!-- Columna 1: Galería -->
+        <!-- Columna izquierda: Galería amplia + cinta horizontal de miniaturas -->
         <div class="pd-gallery">
-          <div class="pd-thumbs" id="pd-thumbs"></div>
           <div class="pd-main-media">
-            <img id="pd-main-img" src="" alt="" width="800" height="800">
+            <img id="pd-main-img" src="" alt="" width="1000" height="1000">
             <div class="pd-video-stage" id="pd-video-stage" hidden></div>
             <button class="pd-zoom-btn" id="pd-zoom-btn" type="button" aria-label="Ampliar imagen">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true">
@@ -370,9 +369,10 @@
               </svg>
             </button>
           </div>
+          <div class="pd-thumbs" id="pd-thumbs"></div>
         </div>
 
-        <!-- Columna 2: Detalles técnicos -->
+        <!-- Columna derecha: Título, compra compacta, descripción y ficha técnica -->
         <div class="pd-info">
           <div class="pd-meta-row">
             <span class="pd-brand" id="pd-brand"></span>
@@ -383,6 +383,48 @@
             <span class="dot" aria-hidden="true"></span>
             <span id="pd-delivery-text"></span>
           </div>
+
+          <aside class="pd-buy">
+            <div class="pd-buy-top">
+              <div>
+                <div class="pd-price-row">
+                  <span class="pd-price" id="pd-price"></span>
+                  <span class="pd-old-price" id="pd-old-price" hidden></span>
+                </div>
+                <div class="pd-condition-row">
+                  <span class="pd-chip-green" id="pd-condition"></span>
+                  <span class="pd-stock" id="pd-stock"></span>
+                </div>
+              </div>
+              <div class="pd-qty-row">
+                <span class="pd-label">Cant.</span>
+                <div class="stepper">
+                  <button type="button" id="pd-qty-minus" aria-label="Disminuir cantidad">&minus;</button>
+                  <span id="pd-qty-val">1</span>
+                  <button type="button" id="pd-qty-plus" aria-label="Aumentar cantidad">+</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="pd-variants-wrap" id="pd-variants-wrap" hidden>
+              <span class="pd-label">Elige versión / pack:</span>
+              <div class="pd-variants" id="pd-variants"></div>
+            </div>
+
+            <div class="pd-buy-actions">
+              <button class="btn-primary-crimson pd-add-btn" id="pd-add-cart" type="button">
+                Agregar al carrito
+              </button>
+
+              <a class="btn-whatsapp pd-wa-btn" id="pd-wa-direct" href="#" target="_blank" rel="noopener noreferrer">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.8 14.08c-.24.68-1.41 1.3-1.95 1.38-.52.08-1.18.11-1.9-.12-.44-.14-1-.33-1.72-.64-3.03-1.31-5-4.38-5.15-4.58-.15-.2-1.23-1.64-1.23-3.13 0-1.49.78-2.22 1.06-2.52.28-.3.61-.38.81-.38.2 0 .4 0 .58.01.19.01.44-.07.69.53.25.6.86 2.1.93 2.25.08.15.13.33.03.53-.1.2-.15.33-.3.5-.15.18-.32.39-.45.53-.15.15-.31.32-.13.62.18.3.8 1.32 1.72 2.14 1.18 1.05 2.18 1.38 2.48 1.53.3.15.48.13.66-.08.18-.2.75-.88.95-1.18.2-.3.4-.25.68-.15.28.1 1.77.83 2.07.98.3.15.5.23.58.35.07.13.07.73-.17 1.41z"/>
+                </svg>
+                <span>Ordenar vía WhatsApp</span>
+              </a>
+            </div>
+          </aside>
+
           <p class="pd-desc" id="pd-desc"></p>
 
           <div class="pd-block">
@@ -395,45 +437,6 @@
             <ul class="pd-box-list" id="pd-box-list"></ul>
           </div>
         </div>
-
-        <!-- Columna 3: Buy-box sticky -->
-        <aside class="pd-buy">
-          <div class="pd-price-row">
-            <span class="pd-price" id="pd-price"></span>
-            <span class="pd-old-price" id="pd-old-price" hidden></span>
-          </div>
-          <div class="pd-condition-row">
-            <span class="pd-chip-green" id="pd-condition"></span>
-            <span class="pd-stock" id="pd-stock"></span>
-          </div>
-
-          <div class="pd-variants-wrap" id="pd-variants-wrap" hidden>
-            <span class="pd-label">Elige versión / pack:</span>
-            <div class="pd-variants" id="pd-variants"></div>
-          </div>
-
-          <div class="pd-qty-row">
-            <span class="pd-label">Cantidad:</span>
-            <div class="stepper">
-              <button type="button" id="pd-qty-minus" aria-label="Disminuir cantidad">&minus;</button>
-              <span id="pd-qty-val">1</span>
-              <button type="button" id="pd-qty-plus" aria-label="Aumentar cantidad">+</button>
-            </div>
-          </div>
-
-          <button class="btn-primary-crimson pd-add-btn" id="pd-add-cart" type="button">
-            Agregar al carrito
-          </button>
-
-          <a class="btn-whatsapp pd-wa-btn" id="pd-wa-direct" href="#" target="_blank" rel="noopener noreferrer">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-              <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.8 14.08c-.24.68-1.41 1.3-1.95 1.38-.52.08-1.18.11-1.9-.12-.44-.14-1-.33-1.72-.64-3.03-1.31-5-4.38-5.15-4.58-.15-.2-1.23-1.64-1.23-3.13 0-1.49.78-2.22 1.06-2.52.28-.3.61-.38.81-.38.2 0 .4 0 .58.01.19.01.44-.07.69.53.25.6.86 2.1.93 2.25.08.15.13.33.03.53-.1.2-.15.33-.3.5-.15.18-.32.39-.45.53-.15.15-.31.32-.13.62.18.3.8 1.32 1.72 2.14 1.18 1.05 2.18 1.38 2.48 1.53.3.15.48.13.66-.08.18-.2.75-.88.95-1.18.2-.3.4-.25.68-.15.28.1 1.77.83 2.07.98.3.15.5.23.58.35.07.13.07.73-.17 1.41z"/>
-            </svg>
-            <span>Ordenar vía WhatsApp</span>
-          </a>
-
-          <p class="pd-buy-note">Coordina entrega en Lima o envío a provincia sin pasarelas ni recargos.</p>
-        </aside>
       </div>
     </div>
   </dialog>

@@ -1817,8 +1817,8 @@ dialog::backdrop {
 
 /* Modal Ficha de Producto */
 .product-dialog {
-  width: min(1160px, calc(100vw - 24px));
-  max-height: calc(100dvh - 24px);
+  width: min(1360px, calc(100vw - 24px));
+  max-height: calc(100dvh - 20px);
   border: 0;
   border-radius: var(--radius-xl);
   padding: 0;
@@ -1886,44 +1886,48 @@ dialog::backdrop {
 
 .pd-shell {
   position: relative;
-  padding: 24px;
+  padding: 18px 20px;
 }
 
 .pd-close {
-  position: sticky;
+  position: absolute;
   top: 12px;
-  float: right;
-  z-index: 10;
+  right: 12px;
+  z-index: 20;
 }
 
 .pd-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) 330px;
-  gap: 24px;
+  grid-template-columns: minmax(0, 1.32fr) minmax(350px, 0.94fr);
+  gap: 22px;
   align-items: start;
 }
 
 .pd-gallery {
   position: sticky;
-  top: 16px;
-  display: grid;
-  grid-template-columns: 72px minmax(0, 1fr);
-  gap: 12px;
-}
-
-.pd-thumbs {
+  top: 12px;
   display: flex;
   flex-direction: column;
   gap: 10px;
 }
 
+.pd-thumbs {
+  display: flex;
+  flex-direction: row;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  scrollbar-width: thin;
+}
+
 .pd-thumb-btn {
-  width: 72px;
-  height: 72px;
+  width: 64px;
+  height: 64px;
+  flex-shrink: 0;
   border-radius: 10px;
   border: 2px solid transparent;
   background: var(--bg-gray);
-  padding: 6px;
+  padding: 4px;
   cursor: pointer;
 }
 
@@ -1935,7 +1939,6 @@ dialog::backdrop {
   width: 100%;
   height: 100%;
   object-fit: contain;
-  mix-blend-mode: multiply;
 }
 
 .pd-thumb-btn.is-video {
@@ -2000,10 +2003,13 @@ dialog::backdrop {
 
 .pd-main-media {
   position: relative;
-  aspect-ratio: 1;
-  border-radius: 18px;
-  background: var(--bg-gray);
-  padding: 18px;
+  width: 100%;
+  height: min(68dvh, 600px);
+  min-height: 380px;
+  border-radius: 16px;
+  background: #ffffff;
+  border: 1px solid var(--border);
+  padding: 8px;
   display: grid;
   place-items: center;
   overflow: hidden;
@@ -2013,12 +2019,11 @@ dialog::backdrop {
   width: 100%;
   height: 100%;
   object-fit: contain;
-  mix-blend-mode: multiply;
   transition: transform 0.25s ease;
 }
 
 .pd-main-media:hover img {
-  transform: scale(1.04);
+  transform: scale(1.02);
 }
 
 .pd-zoom-btn {
@@ -2042,12 +2047,14 @@ dialog::backdrop {
   font-size: 12px;
   font-weight: 700;
   color: var(--ink-muted);
-  margin-bottom: 6px;
+  margin-bottom: 4px;
+  padding-right: 44px;
 }
 
 .pd-title {
-  margin: 0 0 10px;
-  font-size: 22px;
+  margin: 0 0 8px;
+  padding-right: 44px;
+  font-size: clamp(19px, 1.8vw, 24px);
   font-weight: 900;
   line-height: 1.2;
 }
@@ -2056,7 +2063,7 @@ dialog::backdrop {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 6px 12px;
+  padding: 5px 12px;
   border-radius: 999px;
   background: var(--wa-soft);
   color: var(--wa-ink);
@@ -2073,19 +2080,20 @@ dialog::backdrop {
 }
 
 .pd-desc {
-  margin: 0 0 16px;
+  margin: 14px 0 14px;
   font-size: 14px;
-  color: var(--ink-muted);
+  line-height: 1.55;
+  color: #3a3a44;
 }
 
 .pd-block {
   border-top: 1px solid var(--border);
-  padding-top: 14px;
-  margin-top: 14px;
+  padding-top: 12px;
+  margin-top: 12px;
 }
 
 .pd-block h2 {
-  margin: 0 0 10px;
+  margin: 0 0 8px;
   font-size: 14px;
   font-weight: 800;
 }
@@ -2093,12 +2101,12 @@ dialog::backdrop {
 .pd-specs {
   margin: 0;
   display: grid;
-  gap: 7px;
+  gap: 6px;
 }
 
 .pd-spec-row {
   display: grid;
-  grid-template-columns: 120px 1fr;
+  grid-template-columns: 132px 1fr;
   gap: 10px;
   font-size: 13px;
 }
@@ -2123,13 +2131,32 @@ dialog::backdrop {
 }
 
 .pd-buy {
-  position: sticky;
-  top: 16px;
   background: var(--bg-gray);
-  border-radius: 18px;
-  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 14px 16px;
   display: grid;
-  gap: 14px;
+  gap: 12px;
+}
+
+.pd-buy-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.pd-buy-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.pd-buy-actions .btn-primary-crimson,
+.pd-buy-actions .btn-whatsapp {
+  padding: 11px 14px;
+  font-size: 13.5px;
 }
 
 .pd-price-row {
@@ -2139,13 +2166,14 @@ dialog::backdrop {
 }
 
 .pd-price {
-  font-size: 28px;
+  font-size: 26px;
   font-weight: 900;
   color: var(--ink);
+  line-height: 1.1;
 }
 
 .pd-old-price {
-  font-size: 15px;
+  font-size: 14px;
   color: var(--ink-muted);
   text-decoration: line-through;
 }
@@ -2154,7 +2182,8 @@ dialog::backdrop {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
+  margin-top: 4px;
 }
 
 .pd-chip-green {
@@ -2206,7 +2235,7 @@ dialog::backdrop {
 .pd-qty-row {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  gap: 8px;
 }
 
 .pd-qty-row .pd-label {
@@ -2700,17 +2729,24 @@ dialog::backdrop {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
+  .trust-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 920px) {
   .pd-grid {
     grid-template-columns: 1fr;
+    gap: 16px;
   }
 
-  .pd-gallery,
-  .pd-buy {
+  .pd-gallery {
     position: static;
   }
 
-  .trust-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .pd-main-media {
+    height: min(54dvh, 420px);
+    min-height: 280px;
   }
 }
 
@@ -2816,12 +2852,11 @@ dialog::backdrop {
     grid-template-columns: 1fr;
   }
 
-  .pd-gallery {
-    grid-template-columns: 1fr;
+  .pd-shell {
+    padding: 14px;
   }
 
-  .pd-thumbs {
-    flex-direction: row;
-    order: 2;
+  .pd-buy-actions {
+    grid-template-columns: 1fr;
   }
 }
