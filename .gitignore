@@ -1,5 +1,6 @@
-# Imágenes originales pesadas en la raíz (el catálogo usa assets/productos/sopladores/*.webp)
+# Imágenes originales pesadas en la raíz (el catálogo usa assets/productos/**/*.webp)
 /SOPLADORES/
+/GIMBALS/
 
 # Archivos de sistema / Google Drive
 desktop.ini

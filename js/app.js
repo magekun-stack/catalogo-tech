@@ -604,8 +604,12 @@ function openProductDialogById(productId) {
 }
 
 function openProductDialogBySlug(slug) {
-  const product = state.products.find((p) => p.slug === slug);
-  if (product) openProductDialogById(product.id);
+  const product = state.products.find((p) => p.slug === slug) || LOCAL_PRODUCTS.find((p) => p.slug === slug);
+  if (!product) return;
+  if (!state.products.some((p) => p.id === product.id)) {
+    state.products.unshift(product);
+  }
+  openProductDialogById(product.id);
 }
 
 function resetProductVideoStage() {
