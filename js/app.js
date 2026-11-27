@@ -1326,6 +1326,40 @@ function bindEvents() {
 
   els.lightboxClose.addEventListener('click', () => closeTopLayer(els.lightboxDialog));
 
+  els.lightboxDialog.addEventListener('click', (e) => {
+    if (
+      e.target === els.lightboxDialog ||
+      e.target.classList.contains('lightbox-shell') ||
+      e.target.classList.contains('lightbox-stage')
+    ) {
+      closeTopLayer(els.lightboxDialog);
+    }
+  });
+
+  let lightboxTouchStartX = 0;
+  let lightboxTouchStartY = 0;
+  els.lightboxDialog.addEventListener(
+    'touchstart',
+    (e) => {
+      if (e.touches.length !== 1) return;
+      lightboxTouchStartX = e.touches[0].clientX;
+      lightboxTouchStartY = e.touches[0].clientY;
+    },
+    { passive: true }
+  );
+  els.lightboxDialog.addEventListener(
+    'touchend',
+    (e) => {
+      if (state.modalMedia.length <= 1 || e.changedTouches.length !== 1) return;
+      const dx = e.changedTouches[0].clientX - lightboxTouchStartX;
+      const dy = e.changedTouches[0].clientY - lightboxTouchStartY;
+      if (Math.abs(dx) >= 45 && Math.abs(dx) > Math.abs(dy)) {
+        renderLightboxMedia(state.modalMediaIndex + (dx < 0 ? 1 : -1));
+      }
+    },
+    { passive: true }
+  );
+
   els.pdVariants.addEventListener('click', (e) => {
     const btn = e.target.closest('[data-variant-id]');
     if (!btn || !state.modalProduct) return;

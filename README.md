@@ -75,10 +75,10 @@ CATALOGO FRANK/
 - **Ficha de producto (`#product-dialog`):**
   - Modal amplio (`min(1360px, calc(100vw - 24px))`, alto fijo en escritorio `min(92dvh, 840px)`) en **2 columnas** (`1.38fr` galería / `0.92fr` información) hasta `920px`.
   - `.pd-grid` y `.pd-gallery` usan `grid-template-rows: minmax(0, 1fr)` + `overflow: hidden` para acotar la altura en escritorio, manteniendo el encabezado y la caja de compra `.pd-buy` 100% fijos mientras únicamente `.pd-scroll-body` (descripción, especificaciones y contenido de la caja) hace scroll interno. En pantallas `<= 920px`, `.pd-buy` pasa a `position: sticky; top: 0`.
-  - Columna izquierda: columna vertical de miniaturas a la izquierda (con scroll propio) + visor principal amplio sin recorte (`object-fit: contain`), botones laterales de transición (`#pd-media-prev` / `#pd-media-next`) y navegación con teclas `ArrowLeft` / `ArrowRight` aislados del clic-para-zoom sobre `#pd-main-img` y `#pd-zoom-btn`, además de reproducción de videos.
+  - Columna izquierda: columna vertical de miniaturas a la izquierda (con scroll propio) + visor principal amplio sin recorte (`object-fit: contain`), botones laterales de transición (`#pd-media-prev` / `#pd-media-next`) y navegación con teclas `ArrowLeft` / `ArrowRight` aislados del clic-para-zoom sobre `#pd-main-img` y `#pd-zoom-btn` (en móvil `<= 920px` se oculta `#pd-zoom-btn` para evitar colisión con la `×` de cierre, bastando tocar la imagen), además de reproducción de videos.
   - Columna derecha: marca/SKU, título, entrega y caja de compra compacta fija (precio, estado/stock, cantidad, variantes y botones **Agregar al carrito** / **Ordenar vía WhatsApp** lado a lado); debajo, `.pd-scroll-body` con scroll independiente.
-- **Lightbox de zoom (`#lightbox-dialog`):** ancho compacto ajustado al tamaño natural de cada foto (`width: fit-content`, `max-width: min(760px, calc(100vw - 24px))`), flechas laterales translúcidas pegadas a los bordes izquierdo y derecho (`prev` / `next`), navegación por teclado (`ArrowLeft` / `ArrowRight`), contador flotante sincronizado con la galería y expansión automática de tamaño únicamente cuando se visualiza un video.
-- **Cache-busting:** `index.html` carga `css/styles.css` y `js/app.js` con parámetro de versión (`?v=20261127-6`), incrementado en cada actualización para evitar caché obsoleta en el navegador.
+- **Lightbox de zoom (`#lightbox-dialog`):** modo pantalla completa con fondo negro puro (`100vw × 100dvh`), imagen o video centrado sin marco blanco, controles translúcidos oscuros (`prev` / `next`, contador y botón cerrar), cierre al tocar el fondo negro, navegación por teclado (`ArrowLeft` / `ArrowRight`) y gesto swipe táctil en móvil.
+- **Cache-busting:** `index.html` carga `css/styles.css` y `js/app.js` con parámetro de versión (`?v=20261127-7`), incrementado en cada actualización para evitar caché obsoleta en el navegador.
 - **Carrito y pedido por WhatsApp:** persistido en `localStorage` (`techstore_cart_v1`), permite editar cantidades, quitar ítems y enviar un mensaje preformateado con desglose y total a `https://wa.me/51952852798`.
 
 ### 3.3 Soporte de medios (`js/media-utils.js`)
@@ -162,6 +162,7 @@ El workflow `.github/workflows/supabase-keepalive.yml` requiere dos secrets conf
 
 ## 7. Historial de cambios e implementaciones
 
+- **2026-11-27:** Lightbox en modo pantalla completa con fondo negro puro, soporte táctil swipe y eliminación del botón lupa en móvil (`<= 920px`) para evitar colisión con la X (`css/styles.css`, `js/app.js`, `index.html`, `README.md`).
 - **2026-11-27:** Botones laterales de transición (`prev`/`next`) y navegación por teclado en el visor principal de la ficha de producto, aislados del zoom (`index.html`, `css/styles.css`, `js/app.js`, `README.md`).
 - **2026-11-27:** Reglas de proyecto en `AGENTS.md` para sincronizar `README.md` y cache-busting en cada cambio (`AGENTS.md`, `README.md`).
 - **2026-11-27:** Lightbox compacto ajustado al tamaño de la imagen (`fit-content`, `max-width: 760px`) con flechas laterales translúcidas en bordes y soporte de videos (`css/styles.css`, `index.html`).
