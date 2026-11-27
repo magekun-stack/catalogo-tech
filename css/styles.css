@@ -165,14 +165,17 @@ a {
   white-space: nowrap;
 }
 
-/* Header sticky (fondo negro + patrón hexagonal oscuro estilo RacksJapan) */
+/* Header sticky (fondo negro con textura de panal metálico 3D estilo RacksJapan) */
 .site-header {
   position: sticky;
   top: 0;
   z-index: 500;
-  background-color: #000000;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='62' viewBox='0 0 36 62'%3E%3Cpath d='M18 0l18 10.39v20.78L18 41.57 0 31.18V10.39zM0 41.57l18 10.39v10.04M36 41.57L18 51.96' fill='none' stroke='%23ffffff' stroke-opacity='0.065' stroke-width='1.1'/%3E%3C/svg%3E");
-  background-size: 36px 62px;
+  background-color: #070709;
+  background-image:
+    radial-gradient(ellipse 48% 130% at 22% 50%, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.04) 48%, rgba(0, 0, 0, 0.55) 100%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='41.57' viewBox='0 0 24 41.57'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%236d6d7a'/%3E%3Cstop offset='55%25' stop-color='%232f2f37'/%3E%3Cstop offset='100%25' stop-color='%2316161b'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg fill='%23050507' stroke='url(%23g)' stroke-width='2.4'%3E%3Cpolygon points='12,-13.86 24,-6.93 24,6.93 12,13.86 0,6.93 0,-6.93'/%3E%3Cpolygon points='12,27.71 24,34.64 24,48.50 12,55.43 0,48.50 0,34.64'/%3E%3Cpolygon points='0,6.93 12,13.86 12,27.71 0,34.64 -12,27.71 -12,13.86'/%3E%3Cpolygon points='24,6.93 36,13.86 36,27.71 24,34.64 12,27.71 12,13.86'/%3E%3C/g%3E%3C/svg%3E");
+  background-repeat: no-repeat, repeat;
+  background-size: 100% 100%, 16px 28px;
   color: #ffffff;
   transition: box-shadow 0.2s ease;
 }
