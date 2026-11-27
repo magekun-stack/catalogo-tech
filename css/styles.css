@@ -1890,6 +1890,7 @@ dialog::backdrop {
   position: relative;
   height: 100%;
   padding: 16px 20px;
+  overflow: hidden;
 }
 
 .pd-close {
@@ -1901,8 +1902,10 @@ dialog::backdrop {
 
 .pd-grid {
   height: 100%;
+  min-height: 0;
   display: grid;
   grid-template-columns: minmax(0, 1.38fr) minmax(355px, 0.92fr);
+  grid-template-rows: minmax(0, 1fr);
   gap: 20px;
   align-items: stretch;
 }
@@ -1910,8 +1913,10 @@ dialog::backdrop {
 .pd-gallery {
   height: 100%;
   min-height: 0;
+  overflow: hidden;
   display: grid;
   grid-template-columns: 74px minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
   gap: 12px;
   align-items: stretch;
 }
@@ -2059,20 +2064,23 @@ dialog::backdrop {
 .pd-info {
   height: 100%;
   min-height: 0;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
 }
 
 .pd-scroll-body {
-  flex: 1;
+  flex: 1 1 0;
   min-height: 0;
   overflow-y: auto;
+  overscroll-behavior: contain;
   margin-top: 12px;
   padding-right: 6px;
   scrollbar-width: thin;
 }
 
 .pd-meta-row {
+  flex-shrink: 0;
   display: flex;
   gap: 12px;
   font-size: 12px;
@@ -2083,6 +2091,7 @@ dialog::backdrop {
 }
 
 .pd-title {
+  flex-shrink: 0;
   margin: 0 0 8px;
   padding-right: 44px;
   font-size: clamp(19px, 1.8vw, 24px);
@@ -2091,6 +2100,8 @@ dialog::backdrop {
 }
 
 .pd-delivery-pill {
+  flex-shrink: 0;
+  align-self: flex-start;
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -2881,17 +2892,21 @@ dialog::backdrop {
 
   .pd-shell {
     height: auto;
+    overflow: visible;
   }
 
   .pd-grid {
     height: auto;
     grid-template-columns: 1fr;
+    grid-template-rows: auto;
     gap: 16px;
   }
 
   .pd-gallery {
     height: auto;
+    overflow: visible;
     grid-template-columns: 1fr;
+    grid-template-rows: auto;
   }
 
   .pd-main-media {
@@ -2911,6 +2926,14 @@ dialog::backdrop {
 
   .pd-info {
     height: auto;
+    overflow: visible;
+  }
+
+  .pd-buy {
+    position: sticky;
+    top: 0;
+    z-index: 12;
+    box-shadow: 0 8px 20px -14px rgba(17, 17, 20, 0.28);
   }
 
   .pd-scroll-body {
