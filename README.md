@@ -40,25 +40,28 @@ CATALOGO FRANK/
 ├── assets/
 │   └── productos/
 │       ├── sopladores/                 # 12 imágenes .webp (800×800) de sopladores turbo
-│       └── gimbals/
-│           ├── portada.webp            # Portada fotográfica panorámica (hasta 1600 px) del Hero de Gimbals
-│           ├── aochuan-smart-x3/       # 9 imágenes .webp (hasta 1000 px) del Gimbal AOCHUAN Smart X3
-│           └── aochuan-smart-v3/       # 6 imágenes .webp (hasta 1000 px) del Gimbal AOCHUAN Smart V3
+│       ├── gimbals/
+│       │   ├── portada.webp            # Portada fotográfica panorámica (hasta 1600 px) del Hero de Gimbals
+│       │   ├── aochuan-smart-x3/       # 9 imágenes .webp (hasta 1000 px) del Gimbal AOCHUAN Smart X3
+│       │   └── aochuan-smart-v3/       # 6 imágenes .webp (hasta 1000 px) del Gimbal AOCHUAN Smart V3
+│       └── consolas/
+│           └── retroid-pocket-5/       # 10 imágenes .webp (hasta 1000 px) + portada.webp (1600 px) Retroid Pocket 5
 ├── supabase/
 │   ├── schema.sql                      # Tabla public.productos, índice parcial, trigger, RLS y bucket catalogo-imagenes
 │   ├── seed_sopladores.sql             # Carga idempotente (UPSERT) de los 11 sopladores
-│   └── seed_gimbals.sql                # Carga idempotente (UPSERT) de los gimbals AOCHUAN Smart X3 y Smart V3
+│   ├── seed_gimbals.sql                # Carga idempotente (UPSERT) de los gimbals AOCHUAN Smart X3 y Smart V3
+│   └── seed_consolas.sql               # Carga idempotente (UPSERT) de Retroid Pocket 5 Edición 16-Bit 2026 + Kit
 ├── scripts/
-│   └── optimize_images.py              # Convierte imágenes fuente (SOPLADORES/ y GIMBALS/) a assets/productos/**/*.webp
+│   └── optimize_images.py              # Convierte imágenes fuente (SOPLADORES/, GIMBALS/, CONSOLAS/) a assets/productos/**/*.webp
 ├── .github/
 │   └── workflows/
 │       └── supabase-keepalive.yml      # Cron cada 5 días contra /rest/v1/productos?select=id&limit=1
-├── .gitignore                          # Excluye carpetas pesadas locales (/SOPLADORES/, /GIMBALS/, desktop.ini, etc.)
+├── .gitignore                          # Excluye carpetas pesadas locales (/SOPLADORES/, /GIMBALS/, /CONSOLAS/, desktop.ini, etc.)
 ├── AGENTS.md                           # Reglas del proyecto (sincronización obligatoria de README.md y cache-busting)
 └── README.md                           # Este documento
 ```
 
-> **Nota sobre `.gitignore`:** las carpetas de fotos originales `/SOPLADORES/` y `/GIMBALS/` están ignoradas con `/` inicial (solo en raíz) para no excluir `assets/productos/sopladores/` ni `assets/productos/gimbals/` en sistemas Windows insensibles a mayúsculas.
+> **Nota sobre `.gitignore`:** las carpetas de fotos originales `/SOPLADORES/`, `/GIMBALS/` y `/CONSOLAS/` están ignoradas con `/` inicial (solo en raíz) para no excluir `assets/productos/sopladores/`, `assets/productos/gimbals/` ni `assets/productos/consolas/` en sistemas Windows insensibles a mayúsculas.
 
 ---
 
@@ -71,8 +74,8 @@ CATALOGO FRANK/
 
 ### 3.2 Interfaz pública (`index.html` + `css/styles.css` + `js/app.js`)
 - **Encabezado:** textura metálica de panal 3D oscura, buscador con borde rojo, acceso directo a WhatsApp y botón de carrito con subtotal en tiempo real.
-- **Barra de navegación:** fondo blanco con menú de categorías (`Sopladores` y `Gimbals` activas; `SSD SATA`, `SSD NVMe` y `Consolas Portátiles` marcadas como `Próximamente`) y píldora verde de estado (`Stock inmediato · Pedido WhatsApp`).
-- **Hero / Portada rotativa:** 5 slides configurados en `HERO_SLIDES` (`js/catalog-data.js`) con tema fotográfico full-bleed `theme-photo` (`assets/productos/gimbals/portada.webp`) y 4 fondos de estudio iluminados (`theme-electric`, `theme-studio`, `theme-crimson`, `theme-silver`).
+- **Barra de navegación:** fondo blanco con menú de categorías (`Sopladores`, `Gimbals` y `Consolas Portátiles` activas; `SSD SATA` y `SSD NVMe` marcadas como `Próximamente`) y píldora verde de estado (`Stock inmediato · Pedido WhatsApp`).
+- **Hero / Portada rotativa:** 6 slides configurados en `HERO_SLIDES` (`js/catalog-data.js`) con tema fotográfico full-bleed `theme-photo` (`assets/productos/consolas/retroid-pocket-5/portada.webp` y `assets/productos/gimbals/portada.webp`) y 4 fondos de estudio iluminados (`theme-electric`, `theme-studio`, `theme-crimson`, `theme-silver`).
 - **Catálogo:** sección de destacados en carrusel + grilla filtrable por categoría, subfiltros técnicos (`aspirador`, `10000mah`, `140k`, `lcd`, `led`), búsqueda de texto y ordenamiento (destacados, menor/mayor precio, nombre).
 - **Ficha de producto (`#product-dialog`):**
   - Modal amplio (`min(1360px, calc(100vw - 24px))`, alto fijo en escritorio `min(92dvh, 840px)`) en **2 columnas** (`1.38fr` galería / `0.92fr` información) hasta `920px`.
@@ -80,7 +83,7 @@ CATALOGO FRANK/
   - Columna izquierda: columna vertical de miniaturas a la izquierda (con scroll propio) + visor principal amplio sin recorte (`object-fit: contain`), botones laterales de transición (`#pd-media-prev` / `#pd-media-next`) y navegación con teclas `ArrowLeft` / `ArrowRight` aislados del clic-para-zoom sobre `#pd-main-img` y `#pd-zoom-btn` (en móvil `<= 920px` se oculta `#pd-zoom-btn` para evitar colisión con la `×` de cierre, bastando tocar la imagen), además de reproducción de videos.
   - Columna derecha: marca/SKU, título, entrega y caja de compra compacta fija (precio, estado/stock, cantidad, variantes y botones **Agregar al carrito** / **Ordenar vía WhatsApp** lado a lado); debajo, `.pd-scroll-body` con scroll independiente.
 - **Lightbox de zoom (`#lightbox-dialog`):** modo pantalla completa con fondo negro puro (`100vw × 100dvh`), imagen o video centrado sin marco blanco, controles translúcidos oscuros (`prev` / `next`, contador y botón cerrar), cierre al tocar el fondo negro, navegación por teclado (`ArrowLeft` / `ArrowRight`) y gesto swipe táctil en móvil. Tanto la galería de la ficha como el lightbox bloquean selección/arrastre (`user-select: none`, `draggable="false"`) para evitar resaltado azul al hacer clic rápido en las flechas.
-- **Cache-busting:** `index.html` carga `css/styles.css` y `js/app.js` con parámetro de versión (`?v=20261127-13`), y `js/app.js` versiona igualmente sus `import` locales (`config.js`, `catalog-data.js`, `media-utils.js`) para evitar caché obsoleta en el navegador.
+- **Cache-busting:** `index.html` carga `css/styles.css` y `js/app.js` con parámetro de versión (`?v=20261127-14`), y `js/app.js` versiona igualmente sus `import` locales (`config.js`, `catalog-data.js`, `media-utils.js`) para evitar caché obsoleta en el navegador.
 - **Carrito y pedido por WhatsApp:** persistido en `localStorage` (`techstore_cart_v1`), permite editar cantidades, quitar ítems y enviar un mensaje preformateado con desglose y total a `https://wa.me/51952852798`.
 
 ### 3.3 Soporte de medios (`js/media-utils.js`)
@@ -160,12 +163,15 @@ El workflow `.github/workflows/supabase-keepalive.yml` requiere dos secrets conf
 - **Gimbals (`gimbals`):** 2 kits destacados en portada (`supabase/seed_gimbals.sql`):
   - **AOCHUAN Smart X3 Kit Completo** (`aochuan-smart-x3`, `S/ 350.00`, stock `5`, 9 fotos `.webp`, video YouTube Shorts).
   - **AOCHUAN Smart V3 Kit Completo** (`aochuan-smart-v3`, `S/ 400.00`, stock `2`, barra extensible 1.8 m + módulo AI + luz LED + espejo selfie, 6 fotos `.webp`, video YouTube Shorts).
-- **Próximamente:** `ssd-sata`, `ssd-nvme`, `consolas`.
+- **Consolas Portátiles (`consolas`):** 1 kit destacado en portada (`supabase/seed_consolas.sql`):
+  - **Retroid Pocket 5 · Edición 16-Bit (12 GB RAM / 128 GB · 2026) + Kit Protección** (`retroid-pocket-5-16bit`, `S/ 1,100.00`, stock `3`, Snapdragon 865 + AMOLED 5.5" 1080p + estuche rígido + protector ante caídas + 2 tapas de joystick, 10 fotos `.webp` + portada `portada.webp`, video YouTube Shorts).
+- **Próximamente:** `ssd-sata`, `ssd-nvme`.
 
 ---
 
 ## 7. Historial de cambios e implementaciones
 
+- **2026-11-27:** Activación de categoría Consolas Portátiles e incorporación de **Retroid Pocket 5 Edición 16-Bit (12 GB RAM / 128 GB · 2026) + Kit Protección** (`S/ 1,100.00`, stock `3`, 10 fotos `.webp`, portada panorámica en Hero y YouTube Shorts) (`.gitignore`, `scripts/optimize_images.py`, `assets/productos/consolas/retroid-pocket-5/`, `supabase/seed_consolas.sql`, `js/catalog-data.js`, `js/app.js`, `index.html`, `README.md`).
 - **2026-11-27:** Versionado de imports ES Modules en `js/app.js` (`?v=20261127-13`) para evitar caché obsoleta de `js/catalog-data.js` y mostrar de inmediato la portada de Gimbals (`js/app.js`, `index.html`, `AGENTS.md`, `README.md`).
 - **2026-11-27:** Integración de portada panorámica para Gimbals (`assets/productos/gimbals/portada.webp`) con nuevo tema Hero `theme-photo` a ancho completo (`scripts/optimize_images.py`, `js/catalog-data.js`, `js/app.js`, `css/styles.css`, `index.html`, `README.md`).
 - **2026-11-27:** Incorporación del **Gimbal AOCHUAN Smart V3 Kit Completo** (`S/ 400.00`, stock `2`, 6 fotos `.webp`, video YouTube Shorts y ficha técnica desde `MANUAL.pdf`) (`scripts/optimize_images.py`, `assets/productos/gimbals/aochuan-smart-v3/`, `supabase/seed_gimbals.sql`, `js/catalog-data.js`, `index.html`, `README.md`).

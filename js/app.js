@@ -1,6 +1,6 @@
-import { STORE_CONFIG } from './config.js?v=20261127-13';
-import { CATEGORIES, HERO_SLIDES, LOCAL_PRODUCTS, SUBFILTERS } from './catalog-data.js?v=20261127-13';
-import { normalizeVideosList } from './media-utils.js?v=20261127-13';
+import { STORE_CONFIG } from './config.js?v=20261127-14';
+import { CATEGORIES, HERO_SLIDES, LOCAL_PRODUCTS, SUBFILTERS } from './catalog-data.js?v=20261127-14';
+import { normalizeVideosList } from './media-utils.js?v=20261127-14';
 
 if (!Object.hasOwn(HTMLElement.prototype, 'popover')) {
   import('https://unpkg.com/@oddbird/popover-polyfill@latest/dist/popover.min.js').catch(() => {});
@@ -271,7 +271,7 @@ function hydrateStoreBranding() {
 
   const generalWa = buildWaLink(`Hola ${STORE_CONFIG.name}, quisiera consultar por los equipos disponibles en el catálogo.`);
   els.headerWaLink.href = generalWa;
-  els.bannerWaLink.href = buildWaLink(`Hola ${STORE_CONFIG.name}, quisiera consultar disponibilidad de próximos equipos (SSD SATA / NVMe / Consolas).`);
+  els.bannerWaLink.href = buildWaLink(`Hola ${STORE_CONFIG.name}, quisiera consultar disponibilidad de próximos equipos (SSD SATA / NVMe).`);
   els.footerWaLink.href = generalWa;
 
   els.announcementList.innerHTML = STORE_CONFIG.announcements

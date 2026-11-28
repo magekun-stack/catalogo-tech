@@ -47,6 +47,21 @@ GIMBAL_V3_MAPPING = {
     "Gemini_Generated_Image_fj5rkafj5rkafj5r.jpg": "06-altura-180cm.webp",
 }
 
+CONSOLA_RP5_SRC = ROOT / "CONSOLAS" / "RETROID POCKET 5"
+CONSOLA_RP5_OUT = ROOT / "assets" / "productos" / "consolas" / "retroid-pocket-5"
+CONSOLA_RP5_MAPPING = {
+    "PRINCIPAL.jpg": "01-principal.webp",
+    "f88d52a2-7013-4980-abe6-5b8cf387be15.png": "02-edicion-16bit.webp",
+    "Gemini_Generated_Image_e50uxse50uxse50u (1).jpg": "03-kit-en-uso.webp",
+    "897719333_30331696109753788_4362839411190946503_n.jpg": "04-pantalla-y-refrigeracion.webp",
+    "Gemini_Generated_Image_z60z42z60z42z60z.jpg": "05-juegos-en-accion.webp",
+    "4ea7563e-b084-4db9-8aba-e2173a28117f.png": "06-estuche-y-tapas.webp",
+    "b951b426-a1bc-421e-9b4a-595a5f9c886d.png": "07-estuche-cerrado.webp",
+    "da43552c-7c8d-48fb-9e2c-c57f67e08103.png": "08-estuche-interior.webp",
+    "839c438e-1a66-4024-9481-e651d4bc432e.png": "09-protector-caidas.webp",
+    "a8e3e9dd-bbad-401a-a013-6f86e923b35c.png": "10-protector-detalle.webp",
+}
+
 CANVAS_SIZE = 800
 INNER_PADDING = 36
 
@@ -115,6 +130,21 @@ def main() -> None:
         portada_dst.parent.mkdir(parents=True, exist_ok=True)
         to_fit_webp(portada_src, portada_dst, max_side=1600)
         print(f"OK gimbals/portada.webp ({portada_dst.stat().st_size / 1024:.1f} KB)")
+
+    CONSOLA_RP5_OUT.mkdir(parents=True, exist_ok=True)
+    for src_name, dst_name in CONSOLA_RP5_MAPPING.items():
+        src_path = CONSOLA_RP5_SRC / src_name
+        if not src_path.exists():
+            raise FileNotFoundError(f"Falta imagen fuente: {src_path}")
+        dst_path = CONSOLA_RP5_OUT / dst_name
+        to_fit_webp(src_path, dst_path, max_side=1000)
+        print(f"OK consolas/retroid-pocket-5/{dst_name} ({dst_path.stat().st_size / 1024:.1f} KB)")
+
+    rp5_portada_src = CONSOLA_RP5_SRC / "portada.jpg"
+    if rp5_portada_src.exists():
+        rp5_portada_dst = CONSOLA_RP5_OUT / "portada.webp"
+        to_fit_webp(rp5_portada_src, rp5_portada_dst, max_side=1600)
+        print(f"OK consolas/retroid-pocket-5/portada.webp ({rp5_portada_dst.stat().st_size / 1024:.1f} KB)")
 
 
 if __name__ == "__main__":
