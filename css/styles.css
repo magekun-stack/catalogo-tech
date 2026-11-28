@@ -1919,6 +1919,8 @@ dialog::backdrop {
   grid-template-rows: minmax(0, 1fr);
   gap: 12px;
   align-items: stretch;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 .pd-thumbs {
@@ -1951,6 +1953,9 @@ dialog::backdrop {
   width: 100%;
   height: 100%;
   object-fit: contain;
+  -webkit-user-drag: none;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 .pd-thumb-btn.is-video {
@@ -2033,6 +2038,9 @@ dialog::backdrop {
   height: 100%;
   object-fit: contain;
   cursor: zoom-in;
+  -webkit-user-drag: none;
+  user-select: none;
+  -webkit-user-select: none;
   transition: transform 0.25s ease;
 }
 
@@ -2352,6 +2360,8 @@ dialog::backdrop {
   color: #ffffff;
   overflow: hidden;
   box-shadow: none;
+  user-select: none;
+  -webkit-user-select: none;
   opacity: 0;
   transition-property: opacity, display, overlay;
   transition-duration: 0.2s;
@@ -2423,6 +2433,7 @@ dialog::backdrop {
   max-width: 100%;
   max-height: 100%;
   object-fit: contain;
+  -webkit-user-drag: none;
 }
 
 .lightbox-dialog img[hidden] {

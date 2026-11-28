@@ -77,8 +77,8 @@ CATALOGO FRANK/
   - `.pd-grid` y `.pd-gallery` usan `grid-template-rows: minmax(0, 1fr)` + `overflow: hidden` para acotar la altura en escritorio, manteniendo el encabezado y la caja de compra `.pd-buy` 100% fijos mientras únicamente `.pd-scroll-body` (descripción, especificaciones y contenido de la caja) hace scroll interno. En pantallas `<= 920px`, `.pd-buy` pasa a `position: sticky; top: 0`.
   - Columna izquierda: columna vertical de miniaturas a la izquierda (con scroll propio) + visor principal amplio sin recorte (`object-fit: contain`), botones laterales de transición (`#pd-media-prev` / `#pd-media-next`) y navegación con teclas `ArrowLeft` / `ArrowRight` aislados del clic-para-zoom sobre `#pd-main-img` y `#pd-zoom-btn` (en móvil `<= 920px` se oculta `#pd-zoom-btn` para evitar colisión con la `×` de cierre, bastando tocar la imagen), además de reproducción de videos.
   - Columna derecha: marca/SKU, título, entrega y caja de compra compacta fija (precio, estado/stock, cantidad, variantes y botones **Agregar al carrito** / **Ordenar vía WhatsApp** lado a lado); debajo, `.pd-scroll-body` con scroll independiente.
-- **Lightbox de zoom (`#lightbox-dialog`):** modo pantalla completa con fondo negro puro (`100vw × 100dvh`), imagen o video centrado sin marco blanco, controles translúcidos oscuros (`prev` / `next`, contador y botón cerrar), cierre al tocar el fondo negro, navegación por teclado (`ArrowLeft` / `ArrowRight`) y gesto swipe táctil en móvil.
-- **Cache-busting:** `index.html` carga `css/styles.css` y `js/app.js` con parámetro de versión (`?v=20261127-7`), incrementado en cada actualización para evitar caché obsoleta en el navegador.
+- **Lightbox de zoom (`#lightbox-dialog`):** modo pantalla completa con fondo negro puro (`100vw × 100dvh`), imagen o video centrado sin marco blanco, controles translúcidos oscuros (`prev` / `next`, contador y botón cerrar), cierre al tocar el fondo negro, navegación por teclado (`ArrowLeft` / `ArrowRight`) y gesto swipe táctil en móvil. Tanto la galería de la ficha como el lightbox bloquean selección/arrastre (`user-select: none`, `draggable="false"`) para evitar resaltado azul al hacer clic rápido en las flechas.
+- **Cache-busting:** `index.html` carga `css/styles.css` y `js/app.js` con parámetro de versión (`?v=20261127-8`), incrementado en cada actualización para evitar caché obsoleta en el navegador.
 - **Carrito y pedido por WhatsApp:** persistido en `localStorage` (`techstore_cart_v1`), permite editar cantidades, quitar ítems y enviar un mensaje preformateado con desglose y total a `https://wa.me/51952852798`.
 
 ### 3.3 Soporte de medios (`js/media-utils.js`)
@@ -162,6 +162,7 @@ El workflow `.github/workflows/supabase-keepalive.yml` requiere dos secrets conf
 
 ## 7. Historial de cambios e implementaciones
 
+- **2026-11-27:** Bloqueo de selección azul y arrastre accidental de imágenes (`user-select: none` y `draggable="false"`) en galería de ficha y lightbox (`css/styles.css`, `index.html`, `README.md`).
 - **2026-11-27:** Lightbox en modo pantalla completa con fondo negro puro, soporte táctil swipe y eliminación del botón lupa en móvil (`<= 920px`) para evitar colisión con la X (`css/styles.css`, `js/app.js`, `index.html`, `README.md`).
 - **2026-11-27:** Botones laterales de transición (`prev`/`next`) y navegación por teclado en el visor principal de la ficha de producto, aislados del zoom (`index.html`, `css/styles.css`, `js/app.js`, `README.md`).
 - **2026-11-27:** Reglas de proyecto en `AGENTS.md` para sincronizar `README.md` y cache-busting en cada cambio (`AGENTS.md`, `README.md`).
