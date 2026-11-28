@@ -1,7 +1,7 @@
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/+esm';
-import { STORE_CONFIG } from './config.js';
-import { CATEGORIES } from './catalog-data.js';
-import { compressImageToWebp, parseVideoUrl } from './media-utils.js';
+import { STORE_CONFIG } from './config.js?v=20261127-15';
+import { CATEGORIES } from './catalog-data.js?v=20261127-15';
+import { compressImageToWebp, parseVideoUrl } from './media-utils.js?v=20261127-15';
 
 const STORAGE_BUCKET = 'catalogo-imagenes';
 
@@ -63,6 +63,18 @@ const els = {
   manualPhotoUrl: document.getElementById('manual-photo-url'),
   addManualPhotoBtn: document.getElementById('add-manual-photo-btn'),
   adminPhotoList: document.getElementById('admin-photo-list'),
+  prodHeroActivo: document.getElementById('prod-hero-activo'),
+  heroFieldsWrap: document.getElementById('hero-fields-wrap'),
+  prodHeroOrden: document.getElementById('prod-hero-orden'),
+  prodHeroTema: document.getElementById('prod-hero-tema'),
+  prodHeroEtiqueta: document.getElementById('prod-hero-etiqueta'),
+  prodHeroSubtitulo: document.getElementById('prod-hero-subtitulo'),
+  heroUploadInput: document.getElementById('hero-upload-input'),
+  heroUploadHint: document.getElementById('hero-upload-hint'),
+  prodPortadaUrl: document.getElementById('prod-portada-url'),
+  clearHeroPhotoBtn: document.getElementById('clear-hero-photo-btn'),
+  heroPreviewBox: document.getElementById('hero-preview-box'),
+  heroPreviewImg: document.getElementById('hero-preview-img'),
   videoUrlInput: document.getElementById('video-url-input'),
   videoTitleInput: document.getElementById('video-title-input'),
   addVideoBtn: document.getElementById('add-video-btn'),
@@ -189,6 +201,7 @@ function renderProductList() {
             <div class="admin-row-meta">
               <span class="pill-tag">${escapeHtml(catLabel)}</span>
               <span class="pill-tag ${p.activo ? 'is-green' : 'is-red'}">${p.activo ? 'Visible' : 'Oculto'}</span>
+              ${p.hero_activo ? `<span class="pill-tag is-hero">Portada #${Number(p.hero_orden) || 1}</span>` : ''}
               <span>${STORE_CONFIG.currency} ${Number(p.precio).toFixed(2)}</span>
               <span>${photosCount} fotos · ${videosCount} videos</span>
             </div>
@@ -284,11 +297,66 @@ function openEditor(product = null) {
   els.prodCaja.value = Array.isArray(product?.contenido_caja) ? product.contenido_caja.join('\n') : '';
   els.prodTags.value = Array.isArray(product?.tags) ? product.tags.join(', ') : '';
 
+  els.prodHeroActivo.checked = Boolean(product?.hero_activo);
+  els.prodHeroOrden.value = product?.hero_orden ?? 10;
+  els.prodHeroTema.value = product?.hero_tema || (product?.portada_url ? 'theme-photo' : 'theme-studio');
+  els.prodHeroEtiqueta.value = product?.hero_etiqueta || '';
+  els.prodHeroSubtitulo.value = product?.hero_subtitulo || '';
+  els.prodPortadaUrl.value = product?.portada_url || '';
+  els.heroUploadHint.textContent = 'Se comprime automáticamente a WebP panorámico (máx. 1600 px) en catalogo-imagenes.';
+  syncHeroPreview();
+
   renderEditorPhotos();
   renderEditorVideos();
   renderEditorSpecs();
   renderEditorVariants();
   els.editorDialog.showModal();
+}
+
+function syncHeroPreview() {
+  els.heroFieldsWrap.classList.toggle('is-dimmed', !els.prodHeroActivo.checked);
+  const coverUrl = els.prodPortadaUrl.value.trim();
+  if (coverUrl) {
+    els.heroPreviewImg.src = coverUrl;
+    els.heroPreviewBox.hidden = false;
+  } else {
+    els.heroPreviewImg.removeAttribute('src');
+    els.heroPreviewBox.hidden = true;
+  }
+}
+
+async function handleHeroCoverUpload(file) {
+  if (!file) return;
+  const slugBase = slugify(els.prodSlug.value || els.prodNombre.value) || 'equipo';
+  const category = els.prodCategoria.value || 'general';
+  els.heroUploadHint.textContent = 'Comprimiendo y subiendo portada panorámica a WebP...';
+
+  try {
+    const webpBlob = await compressImageToWebp(file, { maxSize: 1600, quality: 0.85 });
+    const filePath = `portadas/${category}-${slugBase}-${Date.now()}.webp`;
+    const { error } = await supabase.storage
+      .from(STORAGE_BUCKET)
+      .upload(filePath, webpBlob, {
+        contentType: 'image/webp',
+        cacheControl: '31536000',
+        upsert: true,
+      });
+
+    if (error) throw error;
+    const { data } = supabase.storage.from(STORAGE_BUCKET).getPublicUrl(filePath);
+    if (data?.publicUrl) {
+      els.prodPortadaUrl.value = data.publicUrl;
+      els.prodHeroActivo.checked = true;
+      els.prodHeroTema.value = 'theme-photo';
+      syncHeroPreview();
+    }
+    els.heroUploadHint.textContent = 'Portada WebP panorámica subida correctamente.';
+  } catch (err) {
+    showBanner(els.editorStatus, `Error al subir portada: ${err.message}`, true);
+    els.heroUploadHint.textContent = 'Ocurrió un problema al subir la portada.';
+  } finally {
+    els.heroUploadInput.value = '';
+  }
 }
 
 function renderEditorPhotos() {
@@ -466,6 +534,12 @@ async function handleSaveProduct(event) {
     stock: Math.max(0, Math.floor(Number(els.prodStock.value))),
     activo: els.prodActivo.checked,
     destacado: els.prodDestacado.checked,
+    hero_activo: els.prodHeroActivo.checked,
+    hero_orden: Math.max(0, Math.floor(Number(els.prodHeroOrden.value || 100))),
+    hero_tema: els.prodHeroTema.value || 'theme-studio',
+    portada_url: els.prodPortadaUrl.value.trim() || null,
+    hero_etiqueta: els.prodHeroEtiqueta.value.trim() || null,
+    hero_subtitulo: els.prodHeroSubtitulo.value.trim() || null,
     imagen_url: adminState.photos[0],
     imagenes: adminState.photos,
     videos: cleanVideos,
@@ -488,7 +562,16 @@ async function handleSaveProduct(event) {
     await loadAdminProducts();
     showBanner(els.dashStatus, `Guardado: ${payload.nombre}`);
   } catch (err) {
-    showBanner(els.editorStatus, `No se pudo guardar: ${err.message}`, true);
+    const msg = String(err?.message || '');
+    if (/hero_|portada_url|PGRST204|column/i.test(msg)) {
+      showBanner(
+        els.editorStatus,
+        'Faltan las columnas de portada en Supabase. Ejecuta supabase/add_hero_fields.sql en el SQL Editor y vuelve a guardar.',
+        true
+      );
+    } else {
+      showBanner(els.editorStatus, `No se pudo guardar: ${msg}`, true);
+    }
   } finally {
     els.saveProductBtn.disabled = false;
   }
@@ -588,6 +671,17 @@ function bindEvents() {
   });
 
   els.photoUploadInput.addEventListener('change', (e) => handlePhotoUpload(e.target.files));
+
+  els.prodHeroActivo.addEventListener('change', syncHeroPreview);
+  els.prodPortadaUrl.addEventListener('input', syncHeroPreview);
+  els.heroUploadInput.addEventListener('change', (e) => handleHeroCoverUpload(e.target.files?.[0]));
+  els.clearHeroPhotoBtn.addEventListener('click', () => {
+    els.prodPortadaUrl.value = '';
+    if (els.prodHeroTema.value === 'theme-photo') {
+      els.prodHeroTema.value = 'theme-studio';
+    }
+    syncHeroPreview();
+  });
 
   els.addManualPhotoBtn.addEventListener('click', () => {
     const url = els.manualPhotoUrl.value.trim();

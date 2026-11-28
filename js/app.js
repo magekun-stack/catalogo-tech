@@ -1,6 +1,6 @@
-import { STORE_CONFIG } from './config.js?v=20261127-14';
-import { CATEGORIES, HERO_SLIDES, LOCAL_PRODUCTS, SUBFILTERS } from './catalog-data.js?v=20261127-14';
-import { normalizeVideosList } from './media-utils.js?v=20261127-14';
+import { STORE_CONFIG } from './config.js?v=20261127-15';
+import { CATEGORIES, HERO_SLIDES, LOCAL_PRODUCTS, SUBFILTERS } from './catalog-data.js?v=20261127-15';
+import { normalizeVideosList } from './media-utils.js?v=20261127-15';
 
 if (!Object.hasOwn(HTMLElement.prototype, 'popover')) {
   import('https://unpkg.com/@oddbird/popover-polyfill@latest/dist/popover.min.js').catch(() => {});
@@ -8,6 +8,7 @@ if (!Object.hasOwn(HTMLElement.prototype, 'popover')) {
 
 const state = {
   products: [],
+  heroSlides: [],
   dataOrigin: 'LOCAL',
   activeCategory: 'sopladores',
   activeTag: 'all',
@@ -360,9 +361,44 @@ function closeMegaMenu() {
   els.megaTrigger.setAttribute('aria-expanded', 'false');
 }
 
-/* Hero Slider */
+/* Hero Slider (dinámico desde Supabase si hay hero_activo, con fallback a HERO_SLIDES) */
+function truncateText(text, maxLen = 155) {
+  const clean = String(text || '').trim();
+  if (clean.length <= maxLen) return clean;
+  return `${clean.slice(0, maxLen).trimEnd()}...`;
+}
+
+function getResolvedHeroSlides() {
+  const dbSlides = state.products
+    .filter((p) => Boolean(p.hero_activo))
+    .sort((a, b) => (Number(a.hero_orden) || 100) - (Number(b.hero_orden) || 100))
+    .map((p) => {
+      const bgPhoto = String(p.portada_url || '').trim();
+      const rawTheme = p.hero_tema || (bgPhoto ? 'theme-photo' : 'theme-studio');
+      const theme = rawTheme === 'theme-photo' && !bgPhoto ? 'theme-studio' : rawTheme;
+      return {
+        id: `hero-${p.slug}`,
+        eyebrow: p.hero_etiqueta || p.badge || p.marca || 'Destacado',
+        title: p.nombre,
+        subtitle: p.hero_subtitulo || truncateText(p.descripcion, 155),
+        price: Number(p.precio) || 0,
+        ctaLabel: 'Ver equipo',
+        productSlug: p.slug,
+        image: p.imagen_url,
+        backgroundImage: bgPhoto,
+        theme,
+      };
+    });
+
+  return dbSlides.length > 0 ? dbSlides : HERO_SLIDES;
+}
+
 function renderHero() {
-  els.heroTrack.innerHTML = HERO_SLIDES.map((slide, idx) => {
+  const slides = getResolvedHeroSlides();
+  state.heroSlides = slides;
+  state.heroIndex = 0;
+
+  els.heroTrack.innerHTML = slides.map((slide, idx) => {
     const isLcp = idx === 0;
     const priorityAttrs = isLcp
       ? 'fetchpriority="high"'
@@ -392,7 +428,12 @@ function renderHero() {
     `;
   }).join('');
 
-  els.heroDots.innerHTML = HERO_SLIDES.map((slide, idx) => `
+  const multiSlide = slides.length > 1;
+  els.heroPrev.hidden = !multiSlide;
+  els.heroNext.hidden = !multiSlide;
+  els.heroDots.hidden = !multiSlide;
+
+  els.heroDots.innerHTML = slides.map((slide, idx) => `
     <button
       type="button"
       class="hero-dot"
@@ -402,10 +443,12 @@ function renderHero() {
       data-hero-dot="${idx}"
     ></button>
   `).join('');
+  els.heroTrack.style.transform = 'translateX(0%)';
 }
 
 function goToHeroSlide(index) {
-  const total = HERO_SLIDES.length;
+  const total = state.heroSlides.length;
+  if (total === 0) return;
   state.heroIndex = ((index % total) + total) % total;
   els.heroTrack.style.transform = `translateX(-${state.heroIndex * 100}%)`;
   els.heroDots.querySelectorAll('.hero-dot').forEach((dot, idx) => {
@@ -415,7 +458,7 @@ function goToHeroSlide(index) {
 
 function startHeroAutoplay() {
   stopHeroAutoplay();
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (state.heroSlides.length <= 1 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   state.heroTimer = setInterval(() => goToHeroSlide(state.heroIndex + 1), 7000);
 }
 

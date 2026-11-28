@@ -48,6 +48,7 @@ CATALOGO FRANK/
 │           └── retroid-pocket-5/       # 10 imágenes .webp (hasta 1000 px) + portada.webp (1600 px) Retroid Pocket 5
 ├── supabase/
 │   ├── schema.sql                      # Tabla public.productos, índice parcial, trigger, RLS y bucket catalogo-imagenes
+│   ├── add_hero_fields.sql             # Migración idempotente: columnas de portada Hero y precarga de slides actuales
 │   ├── seed_sopladores.sql             # Carga idempotente (UPSERT) de los 11 sopladores
 │   ├── seed_gimbals.sql                # Carga idempotente (UPSERT) de los gimbals AOCHUAN Smart X3 y Smart V3
 │   └── seed_consolas.sql               # Carga idempotente (UPSERT) de Retroid Pocket 5 Edición 16-Bit 2026 + Kit
@@ -75,7 +76,7 @@ CATALOGO FRANK/
 ### 3.2 Interfaz pública (`index.html` + `css/styles.css` + `js/app.js`)
 - **Encabezado:** textura metálica de panal 3D oscura, buscador con borde rojo, acceso directo a WhatsApp y botón de carrito con subtotal en tiempo real.
 - **Barra de navegación:** fondo blanco con menú de categorías (`Sopladores`, `Gimbals` y `Consolas Portátiles` activas; `SSD SATA` y `SSD NVMe` marcadas como `Próximamente`) y píldora verde de estado (`Stock inmediato · Pedido WhatsApp`).
-- **Hero / Portada rotativa:** 6 slides configurados en `HERO_SLIDES` (`js/catalog-data.js`) con tema fotográfico full-bleed `theme-photo` (`assets/productos/consolas/retroid-pocket-5/portada.webp` y `assets/productos/gimbals/portada.webp`) y 4 fondos de estudio iluminados (`theme-electric`, `theme-studio`, `theme-crimson`, `theme-silver`).
+- **Hero / Portada rotativa:** lee dinámicamente los productos activos de Supabase marcados con `hero_activo = true` ordenados por `hero_orden` (con soporte de `portada_url`, `hero_tema`, `hero_etiqueta` y `hero_subtitulo` editables desde `admin.html`), y cae automáticamente a los 6 slides de `HERO_SLIDES` (`js/catalog-data.js`) cuando no hay portadas configuradas en BD. Incluye tema fotográfico full-bleed `theme-photo` y 4 fondos de estudio (`theme-electric`, `theme-studio`, `theme-crimson`, `theme-silver`).
 - **Catálogo:** sección de destacados en carrusel + grilla filtrable por categoría, subfiltros técnicos (`aspirador`, `10000mah`, `140k`, `lcd`, `led`), búsqueda de texto y ordenamiento (destacados, menor/mayor precio, nombre).
 - **Ficha de producto (`#product-dialog`):**
   - Modal amplio (`min(1360px, calc(100vw - 24px))`, alto fijo en escritorio `min(92dvh, 840px)`) en **2 columnas** (`1.38fr` galería / `0.92fr` información) hasta `920px`.
@@ -83,7 +84,7 @@ CATALOGO FRANK/
   - Columna izquierda: columna vertical de miniaturas a la izquierda (con scroll propio) + visor principal amplio sin recorte (`object-fit: contain`), botones laterales de transición (`#pd-media-prev` / `#pd-media-next`) y navegación con teclas `ArrowLeft` / `ArrowRight` aislados del clic-para-zoom sobre `#pd-main-img` y `#pd-zoom-btn` (en móvil `<= 920px` se oculta `#pd-zoom-btn` para evitar colisión con la `×` de cierre, bastando tocar la imagen), además de reproducción de videos.
   - Columna derecha: marca/SKU, título, entrega y caja de compra compacta fija (precio, estado/stock, cantidad, variantes y botones **Agregar al carrito** / **Ordenar vía WhatsApp** lado a lado); debajo, `.pd-scroll-body` con scroll independiente.
 - **Lightbox de zoom (`#lightbox-dialog`):** modo pantalla completa con fondo negro puro (`100vw × 100dvh`), imagen o video centrado sin marco blanco, controles translúcidos oscuros (`prev` / `next`, contador y botón cerrar), cierre al tocar el fondo negro, navegación por teclado (`ArrowLeft` / `ArrowRight`) y gesto swipe táctil en móvil. Tanto la galería de la ficha como el lightbox bloquean selección/arrastre (`user-select: none`, `draggable="false"`) para evitar resaltado azul al hacer clic rápido en las flechas.
-- **Cache-busting:** `index.html` carga `css/styles.css` y `js/app.js` con parámetro de versión (`?v=20261127-14`), y `js/app.js` versiona igualmente sus `import` locales (`config.js`, `catalog-data.js`, `media-utils.js`) para evitar caché obsoleta en el navegador.
+- **Cache-busting:** `index.html` y `admin.html` cargan sus CSS/JS con parámetro de versión (`?v=20261127-15`), y tanto `js/app.js` como `js/admin.js` versionan sus `import` locales (`config.js`, `catalog-data.js`, `media-utils.js`) para evitar caché obsoleta en el navegador.
 - **Carrito y pedido por WhatsApp:** persistido en `localStorage` (`techstore_cart_v1`), permite editar cantidades, quitar ítems y enviar un mensaje preformateado con desglose y total a `https://wa.me/51952852798`.
 
 ### 3.3 Soporte de medios (`js/media-utils.js`)
@@ -98,9 +99,9 @@ CATALOGO FRANK/
 ## 4. Base de datos y seguridad en Supabase
 
 - **Proyecto activo:** `https://qnonrjwvidyprijojmym.supabase.co`
-- **Tabla:** `public.productos` (definida en `supabase/schema.sql`)
-  - Campos principales: `id (uuid)`, `slug (unique)`, `sku`, `marca`, `nombre`, `categoria`, `condicion` (`Nuevo sellado` | `Open box` | `Seminuevo`), `descripcion`, `precio`, `precio_anterior`, `stock`, `destacado`, `badge`, `imagen_url`, `imagenes (jsonb)`, `videos (jsonb)`, `specs (jsonb)`, `variantes (jsonb)`, `contenido_caja (jsonb)`, `tags (jsonb)`, `activo`, `creado_en`, `actualizado_en`.
-  - Índice parcial: `productos_activos_cat_idx` sobre `(categoria, destacado desc, creado_en desc) where activo = true`.
+- **Tabla:** `public.productos` (definida en `supabase/schema.sql`; migración de portada en `supabase/add_hero_fields.sql`)
+  - Campos principales: `id (uuid)`, `slug (unique)`, `sku`, `marca`, `nombre`, `categoria`, `condicion` (`Nuevo sellado` | `Open box` | `Seminuevo`), `descripcion`, `precio`, `precio_anterior`, `stock`, `destacado`, `badge`, `hero_activo`, `hero_orden`, `hero_tema` (`theme-photo` | `theme-electric` | `theme-studio` | `theme-crimson` | `theme-silver`), `portada_url`, `hero_etiqueta`, `hero_subtitulo`, `imagen_url`, `imagenes (jsonb)`, `videos (jsonb)`, `specs (jsonb)`, `variantes (jsonb)`, `contenido_caja (jsonb)`, `tags (jsonb)`, `activo`, `creado_en`, `actualizado_en`.
+  - Índices parciales: `productos_activos_cat_idx` sobre `(categoria, destacado desc, creado_en desc) where activo = true` y `productos_hero_activos_idx` sobre `(hero_orden asc, actualizado_en desc) where activo = true and hero_activo = true`.
   - Trigger: `trg_productos_actualizado_en` (`set_actualizado_en()` con `search_path = ''`).
 - **Row Level Security (RLS):**
   - `anon`: solo `SELECT` donde `activo = true`.
@@ -122,7 +123,7 @@ where email = 'tu-correo@ejemplo.com';
 ### 5.1 Gestionar productos desde el panel web (recomendado)
 1. Abrir `https://magekun-stack.github.io/catalogo-tech/admin.html`.
 2. Iniciar sesión con la cuenta configurada como `admin`.
-3. Crear o editar productos: subir fotos (se comprimen automáticamente a `.webp` y se suben a `catalogo-imagenes`), pegar enlaces de video (YouTube/Shorts, Drive o MP4), ajustar precio, stock, variantes y estado `activo`/`destacado`.
+3. Crear o editar productos: subir fotos de galería (`.webp` hasta 1000 px), gestionar la **Portada principal (Carrusel Hero)** (activar/desactivar en portada, elegir orden, tema visual, textos opcionales y subir foto panorámica `.webp` de hasta 1600 px con vista previa 16:9), pegar enlaces de video (YouTube/Shorts, Drive o MP4), ajustar precio, stock, variantes y estado `activo`/`destacado`.
 4. Los cambios se reflejan de inmediato en la tienda pública sin necesidad de hacer `git push`.
 
 ### 5.2 Agregar productos/imágenes desde local (batch + SQL)
@@ -171,6 +172,7 @@ El workflow `.github/workflows/supabase-keepalive.yml` requiere dos secrets conf
 
 ## 7. Historial de cambios e implementaciones
 
+- **2026-11-28:** Gestión completa de portadas del Hero desde `admin.html` (subida WebP 1600 px, vista previa 16:9, orden, tema y textos), columnas Hero en Supabase (`supabase/add_hero_fields.sql`) y render dinámico con fallback en `js/app.js` (`supabase/schema.sql`, `supabase/add_hero_fields.sql`, `admin.html`, `css/admin.css`, `js/admin.js`, `js/app.js`, `index.html`, `README.md`).
 - **2026-11-27:** Activación de categoría Consolas Portátiles e incorporación de **Retroid Pocket 5 Edición 16-Bit (12 GB RAM / 128 GB · 2026) + Kit Protección** (`S/ 1,100.00`, stock `3`, 10 fotos `.webp`, portada panorámica en Hero y YouTube Shorts) (`.gitignore`, `scripts/optimize_images.py`, `assets/productos/consolas/retroid-pocket-5/`, `supabase/seed_consolas.sql`, `js/catalog-data.js`, `js/app.js`, `index.html`, `README.md`).
 - **2026-11-27:** Versionado de imports ES Modules en `js/app.js` (`?v=20261127-13`) para evitar caché obsoleta de `js/catalog-data.js` y mostrar de inmediato la portada de Gimbals (`js/app.js`, `index.html`, `AGENTS.md`, `README.md`).
 - **2026-11-27:** Integración de portada panorámica para Gimbals (`assets/productos/gimbals/portada.webp`) con nuevo tema Hero `theme-photo` a ancho completo (`scripts/optimize_images.py`, `js/catalog-data.js`, `js/app.js`, `css/styles.css`, `index.html`, `README.md`).

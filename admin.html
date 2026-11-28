@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/admin.css">
+  <link rel="stylesheet" href="css/admin.css?v=20261127-15">
 </head>
 <body>
   <header class="admin-header">
@@ -241,6 +241,65 @@
         </fieldset>
 
         <fieldset class="form-section">
+          <legend>Portada principal (Carrusel Hero)</legend>
+          <div class="checkbox-row">
+            <label class="inline-choice">
+              <input type="checkbox" id="prod-hero-activo" name="hero_activo">
+              Mostrar este equipo en la portada principal (Hero)
+            </label>
+          </div>
+
+          <div class="hero-admin-fields" id="hero-fields-wrap">
+            <div class="grid-2 top-gap">
+              <div class="field">
+                <label for="prod-hero-orden">Orden en portada (menor = sale primero)</label>
+                <input type="number" id="prod-hero-orden" name="hero_orden" min="0" step="1" inputmode="numeric" placeholder="Ej. 1">
+              </div>
+              <div class="field">
+                <label for="prod-hero-tema">Estilo visual del banner</label>
+                <select id="prod-hero-tema" name="hero_tema">
+                  <option value="theme-photo">Foto panorámica full-bleed (usa imagen de portada)</option>
+                  <option value="theme-electric">Fondo azul eléctrico + halo de estudio</option>
+                  <option value="theme-studio">Fondo estudio acero oscuro</option>
+                  <option value="theme-crimson">Fondo rojo dinámico</option>
+                  <option value="theme-silver">Fondo metálico claro plata</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div class="field">
+                <label for="prod-hero-etiqueta">Etiqueta superior (opcional)</label>
+                <input type="text" id="prod-hero-etiqueta" name="hero_etiqueta" maxlength="90" placeholder="Ej. Edición 2026 · Nuevo ingreso">
+              </div>
+              <div class="field">
+                <label for="prod-hero-subtitulo">Subtítulo de portada (opcional)</label>
+                <input type="text" id="prod-hero-subtitulo" name="hero_subtitulo" maxlength="220" placeholder="Si lo dejas vacío usa el inicio de la descripción">
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="hero-upload-input">Subir imagen panorámica de portada (16:9 recomendada)</label>
+              <input type="file" id="hero-upload-input" name="portada_foto" accept="image/*">
+              <span class="hint" id="hero-upload-hint">Se comprime automáticamente a WebP panorámico (máx. 1600 px) en <code>catalogo-imagenes</code>.</span>
+            </div>
+
+            <div class="manual-row">
+              <div class="field flex-1">
+                <label for="prod-portada-url">O ruta/URL de portada panorámica</label>
+                <input type="text" id="prod-portada-url" name="portada_url" placeholder="https://... o assets/productos/.../portada.webp" autocorrect="off" autocapitalize="none" spellcheck="false">
+              </div>
+              <button type="button" class="btn-outline" id="clear-hero-photo-btn">Quitar portada</button>
+            </div>
+
+            <div class="hero-preview-box" id="hero-preview-box" hidden>
+              <img id="hero-preview-img" src="" alt="Vista previa de portada panorámica">
+              <span class="hint">Vista previa panorámica de portada</span>
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset class="form-section">
           <legend>Videos del producto (Google Drive, YouTube/Shorts o MP4)</legend>
           <span class="hint">En Google Drive usa el enlace compartido como <strong>"Cualquier persona con el enlace"</strong>.</span>
           <div class="video-add-row">
@@ -296,6 +355,6 @@
     </div>
   </dialog>
 
-  <script type="module" src="js/admin.js"></script>
+  <script type="module" src="js/admin.js?v=20261127-15"></script>
 </body>
 </html>

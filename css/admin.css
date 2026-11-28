@@ -393,6 +393,33 @@ textarea:user-invalid {
   color: var(--crimson);
 }
 
+.pill-tag.is-hero {
+  background: #eef2ff;
+  color: #283593;
+}
+
+.hero-admin-fields.is-dimmed {
+  opacity: 0.62;
+}
+
+.hero-preview-box {
+  margin-top: 12px;
+  padding: 10px;
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+  background: var(--bg-page);
+  display: grid;
+  gap: 6px;
+}
+
+.hero-preview-box img {
+  width: 100%;
+  aspect-ratio: 16 / 7;
+  object-fit: cover;
+  border-radius: 10px;
+  background: #0d1320;
+}
+
 .admin-row-controls {
   display: flex;
   flex-wrap: wrap;

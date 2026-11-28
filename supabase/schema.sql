@@ -18,6 +18,13 @@ create table if not exists public.productos (
   stock integer not null default 0 check (stock >= 0),
   destacado boolean not null default false,
   badge text,
+  hero_activo boolean not null default false,
+  hero_orden integer not null default 100 check (hero_orden >= 0),
+  hero_tema text not null default 'theme-studio'
+    check (hero_tema in ('theme-photo', 'theme-electric', 'theme-studio', 'theme-crimson', 'theme-silver')),
+  portada_url text,
+  hero_etiqueta text,
+  hero_subtitulo text,
   imagen_url text not null,
   imagenes jsonb not null default '[]'::jsonb,
   videos jsonb not null default '[]'::jsonb,
@@ -34,6 +41,11 @@ create table if not exists public.productos (
 create index if not exists productos_activos_cat_idx
   on public.productos (categoria, destacado desc, creado_en desc)
   where activo = true;
+
+-- Índice parcial para portadas activas del Hero
+create index if not exists productos_hero_activos_idx
+  on public.productos (hero_orden asc, actualizado_en desc)
+  where activo = true and hero_activo = true;
 
 -- Trigger para mantener actualizado_en al día (con search_path vacío)
 create or replace function public.set_actualizado_en()
