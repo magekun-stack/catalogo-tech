@@ -647,24 +647,25 @@ a {
   gap: 8px;
   padding: 6px 14px;
   border-radius: 999px;
-  background: var(--crimson-soft);
-  color: var(--crimson-soft-ink);
+  background: var(--wa-soft);
+  border: 1px solid var(--wa-border);
+  color: var(--wa-ink);
   font-size: 12.5px;
   font-weight: 700;
   white-space: nowrap;
-  transition: background-color 0.15s ease, color 0.15s ease;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 }
 
 .nav-pill-cta:hover {
-  background: var(--crimson);
-  color: #fff;
+  background: var(--wa-soft-hover);
+  color: var(--wa-ink);
 }
 
 .nav-pill-cta .dot {
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: currentColor;
+  background: var(--wa-green);
 }
 
 /* Hero Slider */
