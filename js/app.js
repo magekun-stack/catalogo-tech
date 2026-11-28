@@ -1,6 +1,6 @@
-import { STORE_CONFIG } from './config.js?v=20261127-15';
-import { CATEGORIES, HERO_SLIDES, LOCAL_PRODUCTS, SUBFILTERS } from './catalog-data.js?v=20261127-15';
-import { normalizeVideosList } from './media-utils.js?v=20261127-15';
+import { STORE_CONFIG } from './config.js?v=20261128-1';
+import { CATEGORIES, HERO_SLIDES, LOCAL_PRODUCTS, SUBFILTERS_BY_CATEGORY } from './catalog-data.js?v=20261128-1';
+import { normalizeVideosList } from './media-utils.js?v=20261128-1';
 
 if (!Object.hasOwn(HTMLElement.prototype, 'popover')) {
   import('https://unpkg.com/@oddbird/popover-polyfill@latest/dist/popover.min.js').catch(() => {});
@@ -23,6 +23,7 @@ const state = {
   modalMedia: [],
   modalMediaIndex: 0,
   toastTimer: null,
+  shareFeedbackTimer: null,
 };
 
 const els = {
@@ -95,6 +96,8 @@ const els = {
   pdSku: document.getElementById('pd-sku'),
   pdTitle: document.getElementById('pd-title'),
   pdDeliveryText: document.getElementById('pd-delivery-text'),
+  pdShareBtn: document.getElementById('pd-share-btn'),
+  pdShareLabel: document.getElementById('pd-share-label'),
   pdDesc: document.getElementById('pd-desc'),
   pdSpecs: document.getElementById('pd-specs'),
   pdBoxList: document.getElementById('pd-box-list'),
@@ -517,11 +520,22 @@ function updateCarouselArrows() {
 }
 
 function renderSubfilters() {
-  if (state.activeCategory !== 'sopladores') {
+  const categoryItems = state.products.filter((p) => p.categoria === state.activeCategory);
+  const categoryFilters = SUBFILTERS_BY_CATEGORY[state.activeCategory] || [];
+  if (categoryItems.length <= 1 || categoryFilters.length === 0) {
     els.subfilterPills.innerHTML = '';
     return;
   }
-  els.subfilterPills.innerHTML = SUBFILTERS.map((f) => `
+
+  const availableFilters = categoryFilters.filter(
+    (f) => f.id === 'all' || categoryItems.some((p) => Array.isArray(p.tags) && p.tags.includes(f.id))
+  );
+  if (availableFilters.length <= 1) {
+    els.subfilterPills.innerHTML = '';
+    return;
+  }
+
+  els.subfilterPills.innerHTML = availableFilters.map((f) => `
     <button
       type="button"
       class="filter-pill ${state.activeTag === f.id ? 'is-active' : ''}"
@@ -535,7 +549,7 @@ function renderSubfilters() {
 function getFilteredProducts() {
   let list = state.products.filter((p) => !state.activeCategory || p.categoria === state.activeCategory);
 
-  if (state.activeTag !== 'all' && state.activeCategory === 'sopladores') {
+  if (state.activeTag !== 'all') {
     list = list.filter((p) => Array.isArray(p.tags) && p.tags.includes(state.activeTag));
   }
 
@@ -623,22 +637,93 @@ function renderSearchItems(matches, targetEl) {
     return;
   }
   targetEl.innerHTML = `
-    <div class="search-dropdown-head">Sopladores (${matches.length})</div>
+    <div class="search-dropdown-head">Resultados (${matches.length})</div>
     ${matches
-      .map(
-        (p) => `
+      .map((p) => {
+        const metaMain =
+          p.specs?.Motor ||
+          p.specs?.['Procesador (SoC)'] ||
+          p.specs?.Estabilización ||
+          p.condicion ||
+          '';
+        const metaExtra = p.specs?.Batería || p.marca || '';
+        const metaLine = [metaMain, metaExtra].filter(Boolean).join(' · ');
+        return `
       <button type="button" class="search-item" data-search-open="${escapeHtml(p.id)}">
         <img src="${escapeHtml(p.imagen_url)}" alt="" width="48" height="48">
         <span>
           <span class="search-item-title">${escapeHtml(p.nombre)}</span>
-          <span class="search-item-meta">${escapeHtml(p.specs?.Motor || '')} · ${escapeHtml(p.specs?.Batería || '')}</span>
+          <span class="search-item-meta">${escapeHtml(metaLine)}</span>
         </span>
         <span class="search-item-price">${formatPrice(p.precio)}</span>
       </button>
-    `
-      )
+    `;
+      })
       .join('')}
   `;
+}
+
+function buildProductShareUrl(slug) {
+  const url = new URL(window.location.href);
+  url.search = '';
+  url.hash = '';
+  if (slug) {
+    url.searchParams.set('producto', slug);
+  }
+  return url.toString();
+}
+
+function syncUrlProductParam(slug) {
+  try {
+    const url = new URL(window.location.href);
+    if (slug) {
+      url.searchParams.set('producto', slug);
+    } else {
+      url.searchParams.delete('producto');
+    }
+    window.history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`);
+  } catch {
+    // Ignorar en entornos donde history.replaceState esté restringido
+  }
+}
+
+async function copyCurrentProductLink() {
+  const product = state.modalProduct;
+  if (!product?.slug) return;
+  const shareUrl = buildProductShareUrl(product.slug);
+
+  let copied = false;
+  if (navigator.clipboard?.writeText) {
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      copied = true;
+    } catch {
+      copied = false;
+    }
+  }
+  if (!copied) {
+    const temp = document.createElement('textarea');
+    temp.value = shareUrl;
+    temp.setAttribute('readonly', '');
+    temp.style.cssText = 'position:fixed;opacity:0;pointer-events:none;';
+    document.body.appendChild(temp);
+    temp.select();
+    try {
+      copied = document.execCommand('copy');
+    } catch {
+      copied = false;
+    }
+    temp.remove();
+  }
+
+  clearTimeout(state.shareFeedbackTimer);
+  els.pdShareBtn.classList.toggle('is-copied', copied);
+  els.pdShareLabel.textContent = copied ? 'Enlace copiado' : 'Copia la URL arriba';
+  announceScreenReader(copied ? 'Enlace del producto copiado' : 'Enlace listo en la barra de direcciones');
+  state.shareFeedbackTimer = setTimeout(() => {
+    els.pdShareBtn.classList.remove('is-copied');
+    els.pdShareLabel.textContent = 'Copiar enlace';
+  }, 2200);
 }
 
 /* Ficha de detalle de producto */
@@ -652,7 +737,12 @@ function openProductDialogById(productId) {
     : null;
   state.modalQty = 1;
 
+  clearTimeout(state.shareFeedbackTimer);
+  els.pdShareBtn.classList.remove('is-copied');
+  els.pdShareLabel.textContent = 'Copiar enlace';
+
   hydrateProductDialog();
+  syncUrlProductParam(product.slug);
   els.pdThumbs.scrollTop = 0;
   els.productDialog.querySelector('.pd-scroll-body')?.scrollTo(0, 0);
   els.productDialog.showModal();
@@ -1301,7 +1391,11 @@ function bindEvents() {
   [els.productDialog, els.lightboxDialog, els.cartDialog, els.mobileSearchDialog].forEach(wireDialogDismissal);
 
   els.pdClose.addEventListener('click', () => closeTopLayer(els.productDialog));
-  els.productDialog.addEventListener('close', resetProductVideoStage);
+  els.pdShareBtn.addEventListener('click', copyCurrentProductLink);
+  els.productDialog.addEventListener('close', () => {
+    resetProductVideoStage();
+    syncUrlProductParam(null);
+  });
 
   els.pdThumbs.addEventListener('click', (e) => {
     const mediaBtn = e.target.closest('[data-pd-media-idx]');
@@ -1485,6 +1579,40 @@ function bindEvents() {
   els.cartToast.addEventListener('focusout', scheduleToastAutoHide);
 }
 
+function applyInitialUrlParams() {
+  const params = new URLSearchParams(window.location.search);
+  const categoryParam = params.get('categoria')?.trim();
+  const productSlug = params.get('producto')?.trim();
+
+  if (categoryParam) {
+    const resolved = getResolvedCategories();
+    const matchedCat = resolved.find((c) => c.id === categoryParam && c.active);
+    if (matchedCat) {
+      state.activeCategory = matchedCat.id;
+      state.activeTag = 'all';
+      renderNavigation();
+      renderSubfilters();
+      renderCatalogGrid();
+    }
+  }
+
+  if (productSlug) {
+    const product =
+      state.products.find((p) => p.slug === productSlug) ||
+      LOCAL_PRODUCTS.find((p) => p.slug === productSlug);
+    if (product) {
+      if (product.categoria && state.activeCategory !== product.categoria) {
+        state.activeCategory = product.categoria;
+        state.activeTag = 'all';
+        renderNavigation();
+        renderSubfilters();
+        renderCatalogGrid();
+      }
+      openProductDialogBySlug(productSlug);
+    }
+  }
+}
+
 async function init() {
   hydrateStoreBranding();
   await loadProducts();
@@ -1497,6 +1625,7 @@ async function init() {
   renderCart();
   bindEvents();
   startHeroAutoplay();
+  applyInitialUrlParams();
 }
 
 init();

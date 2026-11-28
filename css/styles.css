@@ -2212,6 +2212,16 @@ dialog::backdrop {
   line-height: 1.2;
 }
 
+.pd-status-row {
+  flex-shrink: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
 .pd-delivery-pill {
   flex-shrink: 0;
   align-self: flex-start;
@@ -2224,7 +2234,33 @@ dialog::backdrop {
   color: var(--wa-ink);
   font-size: 12px;
   font-weight: 700;
-  margin-bottom: 12px;
+  margin-bottom: 0;
+}
+
+.pd-share-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-white);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+}
+
+.pd-share-btn:hover {
+  border-color: var(--ink);
+  background: var(--bg-gray);
+}
+
+.pd-share-btn.is-copied {
+  border-color: var(--wa-border);
+  background: var(--wa-soft);
+  color: var(--wa-ink);
 }
 
 .pd-delivery-pill .dot {

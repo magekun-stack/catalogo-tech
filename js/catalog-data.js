@@ -53,6 +53,21 @@ export const SUBFILTERS = [
   { id: 'led', label: 'Con linterna LED' },
 ];
 
+export const SUBFILTERS_BY_CATEGORY = {
+  sopladores: SUBFILTERS,
+  gimbals: [
+    { id: 'all', label: 'Todos' },
+    { id: 'ai', label: 'Con módulo AI' },
+    { id: 'led', label: 'Con luz LED' },
+    { id: '1.8m', label: 'Extensible 1.8 m' },
+  ],
+  consolas: [
+    { id: 'all', label: 'Todos' },
+    { id: 'oled', label: 'Pantalla AMOLED' },
+    { id: 'snapdragon', label: 'Snapdragon' },
+  ],
+};
+
 export const HERO_SLIDES = [
   {
     id: 'slide-retroid-pocket-5',

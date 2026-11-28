@@ -1,7 +1,7 @@
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/+esm';
-import { STORE_CONFIG } from './config.js?v=20261127-15';
-import { CATEGORIES } from './catalog-data.js?v=20261127-15';
-import { compressImageToWebp, parseVideoUrl } from './media-utils.js?v=20261127-15';
+import { STORE_CONFIG } from './config.js?v=20261128-1';
+import { CATEGORIES } from './catalog-data.js?v=20261128-1';
+import { compressImageToWebp, parseVideoUrl } from './media-utils.js?v=20261128-1';
 
 const STORAGE_BUCKET = 'catalogo-imagenes';
 

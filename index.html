@@ -6,11 +6,24 @@
   <meta name="color-scheme" content="light">
   <title>TECHSTORE — Catálogo de Equipos Tech y Pedidos por WhatsApp</title>
   <meta name="description" content="Catálogo de sopladores turbo, gimbals, SSD NVMe/SATA y consolas portátiles con pedido directo por WhatsApp.">
+  <link rel="canonical" href="https://magekun-stack.github.io/catalogo-tech/">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="es_PE">
+  <meta property="og:site_name" content="TECHSTORE">
+  <meta property="og:title" content="TECHSTORE — Catálogo de Equipos Tech y Pedidos por WhatsApp">
+  <meta property="og:description" content="Sopladores turbo 140,000 RPM, Gimbals AOCHUAN con seguimiento AI y Consolas Retroid Pocket 5. Stock inmediato en Perú con pedido directo por WhatsApp.">
+  <meta property="og:url" content="https://magekun-stack.github.io/catalogo-tech/">
+  <meta property="og:image" content="https://magekun-stack.github.io/catalogo-tech/assets/productos/consolas/retroid-pocket-5/portada.webp">
+  <meta property="og:image:alt" content="Catálogo TECHSTORE — Consolas, Gimbals y Sopladores Turbo">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="TECHSTORE — Catálogo de Equipos Tech">
+  <meta name="twitter:description" content="Sopladores turbo, Gimbals AOCHUAN con IA y Retroid Pocket 5 con pedido directo por WhatsApp.">
+  <meta name="twitter:image" content="https://magekun-stack.github.io/catalogo-tech/assets/productos/consolas/retroid-pocket-5/portada.webp">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23111114'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%23ffffff' font-family='Arial,sans-serif' font-weight='900' font-size='34'%3ET%3C/text%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css?v=20261127-15">
+  <link rel="stylesheet" href="css/styles.css?v=20261128-1">
 </head>
 <body>
   <a class="skip-link" href="#catalogo">Ir al catálogo</a>
@@ -389,9 +402,18 @@
             <span class="pd-sku" id="pd-sku"></span>
           </div>
           <h1 class="pd-title" id="pd-title"></h1>
-          <div class="pd-delivery-pill">
-            <span class="dot" aria-hidden="true"></span>
-            <span id="pd-delivery-text"></span>
+          <div class="pd-status-row">
+            <div class="pd-delivery-pill">
+              <span class="dot" aria-hidden="true"></span>
+              <span id="pd-delivery-text"></span>
+            </div>
+            <button class="pd-share-btn" id="pd-share-btn" type="button" aria-label="Copiar enlace directo del producto">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+                <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+              </svg>
+              <span id="pd-share-label">Copiar enlace</span>
+            </button>
           </div>
 
           <aside class="pd-buy">
@@ -540,6 +562,6 @@
   </div>
   <div id="sr-announcements" class="visually-hidden" aria-live="polite"></div>
 
-  <script type="module" src="js/app.js?v=20261127-15"></script>
+  <script type="module" src="js/app.js?v=20261128-1"></script>
 </body>
 </html>
