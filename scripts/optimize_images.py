@@ -109,6 +109,13 @@ def main() -> None:
         to_fit_webp(src_path, dst_path, max_side=1000)
         print(f"OK gimbals/aochuan-smart-v3/{dst_name} ({dst_path.stat().st_size / 1024:.1f} KB)")
 
+    portada_src = ROOT / "GIMBALS" / "portada.jpg"
+    if portada_src.exists():
+        portada_dst = ROOT / "assets" / "productos" / "gimbals" / "portada.webp"
+        portada_dst.parent.mkdir(parents=True, exist_ok=True)
+        to_fit_webp(portada_src, portada_dst, max_side=1600)
+        print(f"OK gimbals/portada.webp ({portada_dst.stat().st_size / 1024:.1f} KB)")
+
 
 if __name__ == "__main__":
     main()

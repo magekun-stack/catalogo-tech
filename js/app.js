@@ -368,8 +368,10 @@ function renderHero() {
       ? 'fetchpriority="high"'
       : 'fetchpriority="low" loading="lazy"';
     const headingTag = isLcp ? 'h1' : 'h2';
+    const hasBgPhoto = Boolean(slide.backgroundImage);
     return `
       <article class="hero-slide ${escapeHtml(slide.theme || 'theme-studio')}">
+        ${hasBgPhoto ? `<img class="hero-bg-img" src="${escapeHtml(slide.backgroundImage)}" alt="" width="1600" height="900" ${priorityAttrs} draggable="false">` : ''}
         <div class="hero-slide-grid">
           <div class="hero-copy">
             <span class="hero-eyebrow">${escapeHtml(slide.eyebrow)}</span>
@@ -382,9 +384,9 @@ function renderHero() {
               </button>
             </div>
           </div>
-          <div class="hero-media">
+          ${hasBgPhoto ? '' : `<div class="hero-media">
             <img src="${escapeHtml(slide.image)}" alt="${escapeHtml(slide.title)}" width="400" height="400" ${priorityAttrs}>
-          </div>
+          </div>`}
         </div>
       </article>
     `;

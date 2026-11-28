@@ -55,6 +55,18 @@ export const SUBFILTERS = [
 
 export const HERO_SLIDES = [
   {
+    id: 'slide-aochuan-v3',
+    eyebrow: 'Edición 2026 · Altura 1.8 m + Seguimiento AI',
+    title: 'AOCHUAN Smart V3 Kit Completo',
+    subtitle: 'Estabilizador 3 ejes con barra telescópica de 1.8 m, módulo magnético AI con luz LED, trípode automático, control con pantalla y espejo selfie.',
+    price: 400,
+    ctaLabel: 'Ver Smart V3',
+    productSlug: 'aochuan-smart-v3',
+    image: 'assets/productos/gimbals/aochuan-smart-v3/01-principal.webp',
+    backgroundImage: 'assets/productos/gimbals/portada.webp',
+    theme: 'theme-photo',
+  },
+  {
     id: 'slide-aochuan-x3',
     eyebrow: 'Nuevo ingreso · Estabilizador 3 ejes + Módulo AI',
     title: 'AOCHUAN Smart X3 Kit Completo',
@@ -64,17 +76,6 @@ export const HERO_SLIDES = [
     productSlug: 'aochuan-smart-x3',
     image: 'assets/productos/gimbals/aochuan-smart-x3/02-extension-360.webp',
     theme: 'theme-electric',
-  },
-  {
-    id: 'slide-aochuan-v3',
-    eyebrow: 'Edición 2026 · Altura 1.8 m + Seguimiento AI',
-    title: 'AOCHUAN Smart V3 Kit Completo',
-    subtitle: 'Estabilizador 3 ejes con barra telescópica de 1.8 m, módulo magnético AI con luz LED, trípode automático, control con pantalla y espejo selfie.',
-    price: 400,
-    ctaLabel: 'Ver Smart V3',
-    productSlug: 'aochuan-smart-v3',
-    image: 'assets/productos/gimbals/aochuan-smart-v3/02-presentacion-2026.webp',
-    theme: 'theme-studio',
   },
   {
     id: 'slide-x5pro',
