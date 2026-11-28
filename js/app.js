@@ -271,7 +271,7 @@ function hydrateStoreBranding() {
 
   const generalWa = buildWaLink(`Hola ${STORE_CONFIG.name}, quisiera consultar por los equipos disponibles en el catálogo.`);
   els.headerWaLink.href = generalWa;
-  els.bannerWaLink.href = buildWaLink(`Hola ${STORE_CONFIG.name}, quisiera consultar disponibilidad de próximos equipos (Gimbals / SSD / Consolas).`);
+  els.bannerWaLink.href = buildWaLink(`Hola ${STORE_CONFIG.name}, quisiera consultar disponibilidad de próximos equipos (SSD SATA / NVMe / Consolas).`);
   els.footerWaLink.href = generalWa;
 
   els.announcementList.innerHTML = STORE_CONFIG.announcements
@@ -297,7 +297,7 @@ function renderNavigation() {
   const resolved = getResolvedCategories();
 
   els.megaGrid.innerHTML = resolved.map((cat) => {
-    const status = cat.active ? `${cat.count} disponibles` : cat.badge;
+    const status = cat.active ? `${cat.count} disponibles` : (cat.badge || 'Próximamente');
     return `
       <a class="mega-card" href="#catalogo" data-category-pick="${escapeHtml(cat.id)}">
         <strong>${escapeHtml(cat.label)}</strong>
@@ -323,7 +323,7 @@ function renderNavigation() {
           : `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M9 12h6M12 9v6"/></svg>`}
       </span>
       <span class="quick-cat-label">${escapeHtml(cat.shortLabel)}</span>
-      ${cat.active ? '' : `<span class="quick-cat-soon">${escapeHtml(cat.badge)}</span>`}
+      ${cat.active ? '' : `<span class="quick-cat-soon">${escapeHtml(cat.badge || 'Próximamente')}</span>`}
     </button>
   `).join('');
 }
