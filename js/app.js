@@ -1,6 +1,6 @@
-import { STORE_CONFIG } from './config.js';
-import { CATEGORIES, HERO_SLIDES, LOCAL_PRODUCTS, SUBFILTERS } from './catalog-data.js';
-import { normalizeVideosList } from './media-utils.js';
+import { STORE_CONFIG } from './config.js?v=20261127-13';
+import { CATEGORIES, HERO_SLIDES, LOCAL_PRODUCTS, SUBFILTERS } from './catalog-data.js?v=20261127-13';
+import { normalizeVideosList } from './media-utils.js?v=20261127-13';
 
 if (!Object.hasOwn(HTMLElement.prototype, 'popover')) {
   import('https://unpkg.com/@oddbird/popover-polyfill@latest/dist/popover.min.js').catch(() => {});

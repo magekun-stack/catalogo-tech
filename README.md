@@ -80,7 +80,7 @@ CATALOGO FRANK/
   - Columna izquierda: columna vertical de miniaturas a la izquierda (con scroll propio) + visor principal amplio sin recorte (`object-fit: contain`), botones laterales de transición (`#pd-media-prev` / `#pd-media-next`) y navegación con teclas `ArrowLeft` / `ArrowRight` aislados del clic-para-zoom sobre `#pd-main-img` y `#pd-zoom-btn` (en móvil `<= 920px` se oculta `#pd-zoom-btn` para evitar colisión con la `×` de cierre, bastando tocar la imagen), además de reproducción de videos.
   - Columna derecha: marca/SKU, título, entrega y caja de compra compacta fija (precio, estado/stock, cantidad, variantes y botones **Agregar al carrito** / **Ordenar vía WhatsApp** lado a lado); debajo, `.pd-scroll-body` con scroll independiente.
 - **Lightbox de zoom (`#lightbox-dialog`):** modo pantalla completa con fondo negro puro (`100vw × 100dvh`), imagen o video centrado sin marco blanco, controles translúcidos oscuros (`prev` / `next`, contador y botón cerrar), cierre al tocar el fondo negro, navegación por teclado (`ArrowLeft` / `ArrowRight`) y gesto swipe táctil en móvil. Tanto la galería de la ficha como el lightbox bloquean selección/arrastre (`user-select: none`, `draggable="false"`) para evitar resaltado azul al hacer clic rápido en las flechas.
-- **Cache-busting:** `index.html` carga `css/styles.css` y `js/app.js` con parámetro de versión (`?v=20261127-12`), incrementado en cada actualización para evitar caché obsoleta en el navegador.
+- **Cache-busting:** `index.html` carga `css/styles.css` y `js/app.js` con parámetro de versión (`?v=20261127-13`), y `js/app.js` versiona igualmente sus `import` locales (`config.js`, `catalog-data.js`, `media-utils.js`) para evitar caché obsoleta en el navegador.
 - **Carrito y pedido por WhatsApp:** persistido en `localStorage` (`techstore_cart_v1`), permite editar cantidades, quitar ítems y enviar un mensaje preformateado con desglose y total a `https://wa.me/51952852798`.
 
 ### 3.3 Soporte de medios (`js/media-utils.js`)
@@ -166,7 +166,8 @@ El workflow `.github/workflows/supabase-keepalive.yml` requiere dos secrets conf
 
 ## 7. Historial de cambios e implementaciones
 
-- **2026-11-27:** Integración de portada fotográfica panorámica para Gimbals (`assets/productos/gimbals/portada.webp`) con nuevo tema Hero `theme-photo` a ancho completo (`scripts/optimize_images.py`, `js/catalog-data.js`, `js/app.js`, `css/styles.css`, `index.html`, `README.md`).
+- **2026-11-27:** Versionado de imports ES Modules en `js/app.js` (`?v=20261127-13`) para evitar caché obsoleta de `js/catalog-data.js` y mostrar de inmediato la portada de Gimbals (`js/app.js`, `index.html`, `AGENTS.md`, `README.md`).
+- **2026-11-27:** Integración de portada panorámica para Gimbals (`assets/productos/gimbals/portada.webp`) con nuevo tema Hero `theme-photo` a ancho completo (`scripts/optimize_images.py`, `js/catalog-data.js`, `js/app.js`, `css/styles.css`, `index.html`, `README.md`).
 - **2026-11-27:** Incorporación del **Gimbal AOCHUAN Smart V3 Kit Completo** (`S/ 400.00`, stock `2`, 6 fotos `.webp`, video YouTube Shorts y ficha técnica desde `MANUAL.pdf`) (`scripts/optimize_images.py`, `assets/productos/gimbals/aochuan-smart-v3/`, `supabase/seed_gimbals.sql`, `js/catalog-data.js`, `index.html`, `README.md`).
 - **2026-11-27:** Retiro de "Gimbals" del banner de próximos ingresos y fallback defensivo de etiqueta en navegación (`index.html`, `js/app.js`, `README.md`).
 - **2026-11-27:** Cambio de color de la píldora "Stock inmediato · Pedido WhatsApp" (`.nav-pill-cta`) a paleta verde de disponibilidad (`css/styles.css`, `index.html`, `README.md`).
