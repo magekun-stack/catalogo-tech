@@ -36,6 +36,17 @@ GIMBAL_X3_MAPPING = {
     "efd5e69e-06ee-4db4-9d25-275e5e364bcb.png": "09-detalle-control.webp",
 }
 
+GIMBAL_V3_SRC = ROOT / "GIMBALS" / "AOCHUAN V3"
+GIMBAL_V3_OUT = ROOT / "assets" / "productos" / "gimbals" / "aochuan-smart-v3"
+GIMBAL_V3_MAPPING = {
+    "PRINCIPAL.png": "01-principal.webp",
+    "Gemini_Generated_Image_qfifuuqfifuuqfif.jpg": "02-presentacion-2026.webp",
+    "Gemini_Generated_Image_2fpyyx2fpyyx2fpy.jpg": "03-seguimiento-ai-360.webp",
+    "Gemini_Generated_Image_mc9jibmc9jibmc9j.jpg": "04-caracteristicas-control.webp",
+    "Gemini_Generated_Image_lupe67lupe67lupe (1).jpg": "05-motores-3-ejes.webp",
+    "Gemini_Generated_Image_fj5rkafj5rkafj5r.jpg": "06-altura-180cm.webp",
+}
+
 CANVAS_SIZE = 800
 INNER_PADDING = 36
 
@@ -88,6 +99,15 @@ def main() -> None:
         dst_path = GIMBAL_X3_OUT / dst_name
         to_fit_webp(src_path, dst_path, max_side=1000)
         print(f"OK gimbals/aochuan-smart-x3/{dst_name} ({dst_path.stat().st_size / 1024:.1f} KB)")
+
+    GIMBAL_V3_OUT.mkdir(parents=True, exist_ok=True)
+    for src_name, dst_name in GIMBAL_V3_MAPPING.items():
+        src_path = GIMBAL_V3_SRC / src_name
+        if not src_path.exists():
+            raise FileNotFoundError(f"Falta imagen fuente: {src_path}")
+        dst_path = GIMBAL_V3_OUT / dst_name
+        to_fit_webp(src_path, dst_path, max_side=1000)
+        print(f"OK gimbals/aochuan-smart-v3/{dst_name} ({dst_path.stat().st_size / 1024:.1f} KB)")
 
 
 if __name__ == "__main__":

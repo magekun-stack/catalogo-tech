@@ -41,11 +41,12 @@ CATALOGO FRANK/
 │   └── productos/
 │       ├── sopladores/                 # 12 imágenes .webp (800×800) de sopladores turbo
 │       └── gimbals/
-│           └── aochuan-smart-x3/       # 9 imágenes .webp (hasta 1000 px) del Gimbal AOCHUAN Smart X3
+│           ├── aochuan-smart-x3/       # 9 imágenes .webp (hasta 1000 px) del Gimbal AOCHUAN Smart X3
+│           └── aochuan-smart-v3/       # 6 imágenes .webp (hasta 1000 px) del Gimbal AOCHUAN Smart V3
 ├── supabase/
 │   ├── schema.sql                      # Tabla public.productos, índice parcial, trigger, RLS y bucket catalogo-imagenes
 │   ├── seed_sopladores.sql             # Carga idempotente (UPSERT) de los 11 sopladores
-│   └── seed_gimbals.sql                # Carga idempotente (UPSERT) del Gimbal AOCHUAN Smart X3 Kit Completo
+│   └── seed_gimbals.sql                # Carga idempotente (UPSERT) de los gimbals AOCHUAN Smart X3 y Smart V3
 ├── scripts/
 │   └── optimize_images.py              # Convierte imágenes fuente (SOPLADORES/ y GIMBALS/) a assets/productos/**/*.webp
 ├── .github/
@@ -70,7 +71,7 @@ CATALOGO FRANK/
 ### 3.2 Interfaz pública (`index.html` + `css/styles.css` + `js/app.js`)
 - **Encabezado:** textura metálica de panal 3D oscura, buscador con borde rojo, acceso directo a WhatsApp y botón de carrito con subtotal en tiempo real.
 - **Barra de navegación:** fondo blanco con menú de categorías (`Sopladores` y `Gimbals` activas; `SSD SATA`, `SSD NVMe` y `Consolas Portátiles` marcadas como `Próximamente`) y píldora verde de estado (`Stock inmediato · Pedido WhatsApp`).
-- **Hero / Portada rotativa:** 4 slides configurados en `HERO_SLIDES` (`js/catalog-data.js`) con 4 fondos de estudio iluminados (`theme-electric`, `theme-studio`, `theme-crimson`, `theme-silver`).
+- **Hero / Portada rotativa:** 5 slides configurados en `HERO_SLIDES` (`js/catalog-data.js`) con 4 fondos de estudio iluminados (`theme-electric`, `theme-studio`, `theme-crimson`, `theme-silver`).
 - **Catálogo:** sección de destacados en carrusel + grilla filtrable por categoría, subfiltros técnicos (`aspirador`, `10000mah`, `140k`, `lcd`, `led`), búsqueda de texto y ordenamiento (destacados, menor/mayor precio, nombre).
 - **Ficha de producto (`#product-dialog`):**
   - Modal amplio (`min(1360px, calc(100vw - 24px))`, alto fijo en escritorio `min(92dvh, 840px)`) en **2 columnas** (`1.38fr` galería / `0.92fr` información) hasta `920px`.
@@ -78,7 +79,7 @@ CATALOGO FRANK/
   - Columna izquierda: columna vertical de miniaturas a la izquierda (con scroll propio) + visor principal amplio sin recorte (`object-fit: contain`), botones laterales de transición (`#pd-media-prev` / `#pd-media-next`) y navegación con teclas `ArrowLeft` / `ArrowRight` aislados del clic-para-zoom sobre `#pd-main-img` y `#pd-zoom-btn` (en móvil `<= 920px` se oculta `#pd-zoom-btn` para evitar colisión con la `×` de cierre, bastando tocar la imagen), además de reproducción de videos.
   - Columna derecha: marca/SKU, título, entrega y caja de compra compacta fija (precio, estado/stock, cantidad, variantes y botones **Agregar al carrito** / **Ordenar vía WhatsApp** lado a lado); debajo, `.pd-scroll-body` con scroll independiente.
 - **Lightbox de zoom (`#lightbox-dialog`):** modo pantalla completa con fondo negro puro (`100vw × 100dvh`), imagen o video centrado sin marco blanco, controles translúcidos oscuros (`prev` / `next`, contador y botón cerrar), cierre al tocar el fondo negro, navegación por teclado (`ArrowLeft` / `ArrowRight`) y gesto swipe táctil en móvil. Tanto la galería de la ficha como el lightbox bloquean selección/arrastre (`user-select: none`, `draggable="false"`) para evitar resaltado azul al hacer clic rápido en las flechas.
-- **Cache-busting:** `index.html` carga `css/styles.css` y `js/app.js` con parámetro de versión (`?v=20261127-10`), incrementado en cada actualización para evitar caché obsoleta en el navegador.
+- **Cache-busting:** `index.html` carga `css/styles.css` y `js/app.js` con parámetro de versión (`?v=20261127-11`), incrementado en cada actualización para evitar caché obsoleta en el navegador.
 - **Carrito y pedido por WhatsApp:** persistido en `localStorage` (`techstore_cart_v1`), permite editar cantidades, quitar ítems y enviar un mensaje preformateado con desglose y total a `https://wa.me/51952852798`.
 
 ### 3.3 Soporte de medios (`js/media-utils.js`)
@@ -155,13 +156,16 @@ El workflow `.github/workflows/supabase-keepalive.yml` requiere dos secrets conf
 ## 6. Catálogo actual cargado
 
 - **Sopladores (`sopladores`):** 11 modelos (`x3m-black`, `x6pro`, `tf-02`, `x3s`, `airduster`, `x11`, `x11-silverred`, `x11-gold`, `x3pro-sr`, `x5pro`, `l6-silverred`) — `supabase/seed_sopladores.sql`.
-- **Gimbals (`gimbals`):** 1 kit destacado en portada — **AOCHUAN Smart X3 Kit Completo** (`aochuan-smart-x3`, `S/ 350.00`, stock `5`, 9 fotos `.webp`, video YouTube Shorts) — `supabase/seed_gimbals.sql`.
+- **Gimbals (`gimbals`):** 2 kits destacados en portada (`supabase/seed_gimbals.sql`):
+  - **AOCHUAN Smart X3 Kit Completo** (`aochuan-smart-x3`, `S/ 350.00`, stock `5`, 9 fotos `.webp`, video YouTube Shorts).
+  - **AOCHUAN Smart V3 Kit Completo** (`aochuan-smart-v3`, `S/ 400.00`, stock `2`, barra extensible 1.8 m + módulo AI + luz LED + espejo selfie, 6 fotos `.webp`, video YouTube Shorts).
 - **Próximamente:** `ssd-sata`, `ssd-nvme`, `consolas`.
 
 ---
 
 ## 7. Historial de cambios e implementaciones
 
+- **2026-11-27:** Incorporación del **Gimbal AOCHUAN Smart V3 Kit Completo** (`S/ 400.00`, stock `2`, 6 fotos `.webp`, video YouTube Shorts y ficha técnica desde `MANUAL.pdf`) (`scripts/optimize_images.py`, `assets/productos/gimbals/aochuan-smart-v3/`, `supabase/seed_gimbals.sql`, `js/catalog-data.js`, `index.html`, `README.md`).
 - **2026-11-27:** Retiro de "Gimbals" del banner de próximos ingresos y fallback defensivo de etiqueta en navegación (`index.html`, `js/app.js`, `README.md`).
 - **2026-11-27:** Cambio de color de la píldora "Stock inmediato · Pedido WhatsApp" (`.nav-pill-cta`) a paleta verde de disponibilidad (`css/styles.css`, `index.html`, `README.md`).
 - **2026-11-27:** Bloqueo de selección azul y arrastre accidental de imágenes (`user-select: none` y `draggable="false"`) en galería de ficha y lightbox (`css/styles.css`, `index.html`, `README.md`).
