@@ -371,6 +371,23 @@ function truncateText(text, maxLen = 155) {
   return `${clean.slice(0, maxLen).trimEnd()}...`;
 }
 
+function formatHeroTitle(name) {
+  let clean = String(name || '').trim();
+  if (!clean) return 'Equipo destacado';
+  if (clean.length > 34) {
+    clean = clean.replace(/^(Consola\s+Port[aá]til|Gimbal|Soplador)\s+/i, '');
+  }
+  if (clean.length > 36) {
+    const withoutExtras = clean
+      .replace(/\s*\([^)]*\)/g, '')
+      .replace(/\s*\+\s*Kit\s+Protecci[oó]n\b/i, '')
+      .replace(/\s{2,}/g, ' ')
+      .trim();
+    if (withoutExtras.length >= 12) clean = withoutExtras;
+  }
+  return clean;
+}
+
 function getResolvedHeroSlides() {
   const dbSlides = state.products
     .filter((p) => Boolean(p.hero_activo))
@@ -382,8 +399,8 @@ function getResolvedHeroSlides() {
       return {
         id: `hero-${p.slug}`,
         eyebrow: p.hero_etiqueta || p.badge || p.marca || 'Destacado',
-        title: p.nombre,
-        subtitle: p.hero_subtitulo || truncateText(p.descripcion, 155),
+        title: formatHeroTitle(p.nombre),
+        subtitle: truncateText(p.hero_subtitulo || p.descripcion, 105),
         price: Number(p.precio) || 0,
         ctaLabel: 'Ver equipo',
         productSlug: p.slug,
