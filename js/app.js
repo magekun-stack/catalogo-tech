@@ -425,6 +425,7 @@ function renderHero() {
       : 'fetchpriority="low" loading="lazy"';
     const headingTag = isLcp ? 'h1' : 'h2';
     const hasBgPhoto = Boolean(slide.backgroundImage);
+    const hasProductImg = Boolean(slide.image);
     return `
       <article class="hero-slide ${escapeHtml(slide.theme || 'theme-studio')}">
         ${hasBgPhoto ? `<img class="hero-bg-img" src="${escapeHtml(slide.backgroundImage)}" alt="" width="1600" height="900" ${priorityAttrs} draggable="false">` : ''}
@@ -440,9 +441,9 @@ function renderHero() {
               </button>
             </div>
           </div>
-          ${hasBgPhoto ? '' : `<div class="hero-media">
-            <img src="${escapeHtml(slide.image)}" alt="${escapeHtml(slide.title)}" width="400" height="400" ${priorityAttrs}>
-          </div>`}
+          ${hasProductImg ? `<div class="hero-media">
+            <img src="${escapeHtml(slide.image)}" alt="${escapeHtml(slide.title)}" width="400" height="400" ${priorityAttrs} draggable="false">
+          </div>` : ''}
         </div>
       </article>
     `;
