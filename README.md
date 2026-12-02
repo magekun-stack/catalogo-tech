@@ -18,7 +18,7 @@ Catálogo web de equipos y accesorios tecnológicos con carrito de compras direc
 | Base de datos y Storage | Supabase (PostgreSQL + RLS + Storage `catalogo-imagenes`) | Lectura REST pública con `anon/publishable key` + fallback local automático |
 | Hosting | GitHub Pages (rama `main`) | Evita bloqueos de antivirus por reputación heredada en dominios compartidos |
 | Optimización de imágenes | Python + Pillow (`scripts/optimize_images.py`) y Canvas `.webp` en `admin.html` | Salida ligera `.webp` (calidad 84) |
-| Mantenimiento | GitHub Actions (`supabase-keepalive.yml`) | Ping REST cada 5 días para evitar pausa por inactividad en Supabase Free |
+| Mantenimiento | GitHub Actions (`supabase-keepalive.yml`, `sync-og-pages.yml`) | Ping REST cada 5 días y sincronización de páginas OG por producto |
 
 ---
 
@@ -28,6 +28,9 @@ Catálogo web de equipos y accesorios tecnológicos con carrito de compras direc
 CATALOGO FRANK/
 ├── index.html                          # Tienda pública (header, hero, catálogo, modal 2 columnas, carrito)
 ├── admin.html                          # Panel privado para gestionar productos, fotos y videos
+├── 404.html                            # Fallback limpio de GitHub Pages: redirige /p/<slug>/ nuevos hacia /?producto=<slug>
+├── p/
+│   └── <slug>/index.html               # Páginas ligeras Open Graph por producto (título, precio y foto propia para WhatsApp/Messenger)
 ├── css/
 │   ├── styles.css                      # Estilos del storefront, header panal 3D, temas de hero y modal responsivo
 │   └── admin.css                       # Estilos del panel administrativo
@@ -38,6 +41,7 @@ CATALOGO FRANK/
 │   ├── admin.js                        # CRUD de productos, login admin, compresión .webp y subida a Supabase Storage
 │   └── media-utils.js                  # Parser de videos (Google Drive, YouTube/Shorts, MP4) y compresión .webp en navegador
 ├── assets/
+│   ├── og/                             # Miniaturas 1200×630 .jpg por producto para Open Graph (WhatsApp, Messenger, Instagram)
 │   └── productos/
 │       ├── sopladores/                 # 12 imágenes .webp (800×800) de sopladores turbo
 │       ├── gimbals/
@@ -53,10 +57,12 @@ CATALOGO FRANK/
 │   ├── seed_gimbals.sql                # Carga idempotente (UPSERT) de los gimbals AOCHUAN Smart X3 y Smart V3
 │   └── seed_consolas.sql               # Carga idempotente (UPSERT) de Retroid Pocket 5 Edición 16-Bit 2026 + Kit
 ├── scripts/
-│   └── optimize_images.py              # Convierte imágenes fuente (SOPLADORES/, GIMBALS/, CONSOLAS/) a assets/productos/**/*.webp
+│   ├── optimize_images.py              # Convierte imágenes fuente (SOPLADORES/, GIMBALS/, CONSOLAS/) a assets/productos/**/*.webp
+│   └── generate_og_pages.py            # Genera p/<slug>/index.html y assets/og/<slug>.jpg (1200×630) desde Supabase
 ├── .github/
 │   └── workflows/
-│       └── supabase-keepalive.yml      # Cron cada 5 días contra /rest/v1/productos?select=id&limit=1
+│       ├── supabase-keepalive.yml      # Cron cada 5 días contra /rest/v1/productos?select=id&limit=1
+│       └── sync-og-pages.yml           # Cron diario + manual: regenera p/ y assets/og/ desde Supabase y hace commit
 ├── .gitignore                          # Excluye carpetas pesadas locales (/SOPLADORES/, /GIMBALS/, /CONSOLAS/, desktop.ini, etc.)
 ├── AGENTS.md                           # Reglas del proyecto (sincronización obligatoria de README.md y cache-busting)
 └── README.md                           # Este documento
@@ -78,14 +84,14 @@ CATALOGO FRANK/
 - **Barra de navegación:** fondo blanco con menú de categorías (`Sopladores`, `Gimbals` y `Consolas Portátiles` activas; `SSD SATA` y `SSD NVMe` marcadas como `Próximamente`) y píldora verde de estado (`Stock inmediato · Pedido WhatsApp`).
 - **Hero / Portada rotativa:** lee dinámicamente los productos activos de Supabase marcados con `hero_activo = true` ordenados por `hero_orden` (con soporte de `portada_url`, `hero_tema`, `hero_etiqueta` y `hero_subtitulo` editables desde `admin.html`), y cae automáticamente a los 6 slides de `HERO_SLIDES` (`js/catalog-data.js`) cuando no hay portadas configuradas en BD. Acorta títulos dinámicos con `formatHeroTitle()`, limita el subtítulo en escritorio a 2 líneas y renderiza siempre la tarjeta `.hero-media` con la foto del producto (`slide.image`) en todos los slides —incluyendo los que usan portada fotográfica `theme-photo` como fondo— (2 columnas en escritorio; tarjeta de producto arriba + bloque compacto en móvil `<= 860px` con flechas centradas sobre la imagen). Incluye tema fotográfico full-bleed `theme-photo` y 4 fondos de estudio (`theme-electric`, `theme-studio`, `theme-crimson`, `theme-silver`).
 - **Catálogo:** sección de destacados en carrusel + grilla filtrable por categoría, subfiltros dinámicos adaptados por categoría (`SUBFILTERS_BY_CATEGORY` en `js/catalog-data.js`: solo muestra chips que apliquen a los productos activos de la categoría actual), búsqueda predictiva de texto y ordenamiento (destacados, menor/mayor precio, nombre).
-- **Enlaces directos compartibles y Open Graph:** soporte de `?producto=<slug>` y `?categoria=<id>` en la URL (abre la ficha o filtra al cargar), botón **Copiar enlace** en `#product-dialog` (`#pd-share-btn`), y metaetiquetas Open Graph / Twitter Card en `index.html` para previsualización visual al compartir en WhatsApp y redes.
+- **Enlaces directos compartibles y Open Graph:** soporte de `?producto=<slug>` y `?categoria=<id>` en la URL (abre la ficha o filtra al cargar), botón **Copiar enlace** en `#product-dialog` (`#pd-share-btn`) que genera la URL limpia `/p/<slug>/` con metadatos estáticos propios (`og:title` con nombre y precio, `og:description` y miniatura 1200×630 JPEG en `assets/og/<slug>.jpg`) y redirige por JavaScript a `../../?producto=<slug>`, más fallback `404.html` para redirigir productos nuevos antes de regenerar sus páginas estáticas.
 - **Ficha de producto (`#product-dialog`):**
   - Modal amplio (`min(1360px, calc(100vw - 24px))`, alto fijo en escritorio `min(92dvh, 840px)`) en **2 columnas** (`1.38fr` galería / `0.92fr` información) hasta `920px`.
   - `.pd-grid` y `.pd-gallery` usan `grid-template-rows: minmax(0, 1fr)` + `overflow: hidden` para acotar la altura en escritorio, manteniendo el encabezado y la caja de compra `.pd-buy` 100% fijos mientras únicamente `.pd-scroll-body` (descripción, especificaciones y contenido de la caja) hace scroll interno. En pantallas `<= 920px`, `.pd-buy` pasa a `position: sticky; top: 0`.
   - Columna izquierda: columna vertical de miniaturas a la izquierda (con scroll propio) + visor principal amplio sin recorte (`object-fit: contain`), botones laterales de transición (`#pd-media-prev` / `#pd-media-next`) y navegación con teclas `ArrowLeft` / `ArrowRight` aislados del clic-para-zoom sobre `#pd-main-img` y `#pd-zoom-btn` (en móvil `<= 920px` se oculta `#pd-zoom-btn` para evitar colisión con la `×` de cierre, bastando tocar la imagen), además de reproducción de videos.
   - Columna derecha: marca/SKU, título, entrega y caja de compra compacta fija (precio, estado/stock, cantidad, variantes y botones **Agregar al carrito** / **Ordenar vía WhatsApp** lado a lado); debajo, `.pd-scroll-body` con scroll independiente.
 - **Lightbox de zoom (`#lightbox-dialog`):** modo pantalla completa con fondo negro puro (`100vw × 100dvh`), imagen o video centrado sin marco blanco, controles translúcidos oscuros (`prev` / `next`, contador y botón cerrar), cierre al tocar el fondo negro, navegación por teclado (`ArrowLeft` / `ArrowRight`) y gesto swipe táctil en móvil. Tanto la galería de la ficha como el lightbox bloquean selección/arrastre (`user-select: none`, `draggable="false"`) para evitar resaltado azul al hacer clic rápido en las flechas.
-- **Cache-busting:** `index.html` carga sus CSS/JS con parámetro de versión `?v=20261129-2` (`admin.html` en `?v=20261128-1`), y tanto `js/app.js` como `js/admin.js` versionan sus `import` locales (`config.js`, `catalog-data.js`, `media-utils.js`) para evitar caché obsoleta en el navegador.
+- **Cache-busting:** `index.html` carga `css/styles.css?v=20261129-2` y `js/app.js?v=20261201-1` (`admin.html` en `?v=20261128-1`), y tanto `js/app.js` como `js/admin.js` versionan sus `import` locales (`config.js`, `catalog-data.js`, `media-utils.js`) para evitar caché obsoleta en el navegador.
 - **Carrito y pedido por WhatsApp:** persistido en `localStorage` (`techstore_cart_v1`), permite editar cantidades, quitar ítems y enviar un mensaje preformateado con desglose y total a `https://wa.me/51952852798`.
 
 ### 3.3 Soporte de medios (`js/media-utils.js`)
@@ -157,6 +163,13 @@ El workflow `.github/workflows/supabase-keepalive.yml` requiere dos secrets conf
 - `SUPABASE_URL`: `https://qnonrjwvidyprijojmym.supabase.co`
 - `SUPABASE_ANON_KEY`: llave pública `sb_publishable_*` de `js/config.js`
 
+### 5.5 Sincronización de miniaturas Open Graph (`sync-og-pages.yml`)
+- El workflow `.github/workflows/sync-og-pages.yml` ejecuta `scripts/generate_og_pages.py` todos los días (`08:00 UTC`) o manualmente con **Run workflow** desde la pestaña **Actions** en GitHub cuando agregues/edites productos desde `admin.html`.
+- También puede ejecutarse localmente en cualquier momento con:
+  ```powershell
+  python scripts/generate_og_pages.py
+  ```
+
 ---
 
 ## 6. Catálogo actual cargado
@@ -173,6 +186,7 @@ El workflow `.github/workflows/supabase-keepalive.yml` requiere dos secrets conf
 
 ## 7. Historial de cambios e implementaciones
 
+- **2026-12-01:** Páginas estáticas Open Graph por producto (`p/<slug>/index.html`) y miniaturas 1200×630 JPEG (`assets/og/<slug>.jpg`) generadas desde Supabase con `scripts/generate_og_pages.py`, flujo automático `.github/workflows/sync-og-pages.yml`, fallback `404.html` para productos nuevos y botón **Copiar enlace** apuntando a `/p/<slug>/` (`scripts/generate_og_pages.py`, `.github/workflows/sync-og-pages.yml`, `404.html`, `p/`, `assets/og/`, `js/app.js`, `index.html`, `README.md`).
 - **2026-11-29:** Tarjeta de producto `.hero-media` visible siempre en el Hero (incluyendo slides `theme-photo` con `portada_url` de fondo), unificando la composición de 2 columnas en escritorio y tarjeta arriba en móvil (`<= 860px`), más cache-busting `?v=20261129-2` (`js/app.js`, `css/styles.css`, `index.html`, `README.md`).
 - **2026-11-29:** Rediseño visual del Hero en móvil y escritorio: títulos compactos (`formatHeroTitle`), límite de 2 líneas y velo izquierdo acotado en escritorio, separación limpia de foto arriba + título/precio/CTA abajo sin velo ni texto largo en móvil (`<= 860px`) con flechas sobre la zona de imagen y cache-busting `?v=20261129-1` (`css/styles.css`, `js/app.js`, `index.html`, `README.md`).
 - **2026-11-28:** Enlaces directos por producto/categoría (`?producto=<slug>`) con botón Copiar enlace, metaetiquetas Open Graph para WhatsApp/redes y subfiltros dinámicos por categoría (`index.html`, `css/styles.css`, `js/catalog-data.js`, `js/app.js`, `admin.html`, `js/admin.js`, `README.md`).

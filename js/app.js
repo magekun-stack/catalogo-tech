@@ -685,8 +685,11 @@ function buildProductShareUrl(slug) {
   const url = new URL(window.location.href);
   url.search = '';
   url.hash = '';
+  const basePath = url.pathname.replace(/\/index\.html$/i, '').replace(/\/+$/, '');
   if (slug) {
-    url.searchParams.set('producto', slug);
+    url.pathname = `${basePath}/p/${encodeURIComponent(slug)}/`;
+  } else {
+    url.pathname = `${basePath}/`;
   }
   return url.toString();
 }
